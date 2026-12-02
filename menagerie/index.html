@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="Menagerie"><meta name="theme-color" content="#11897b">
+<title>My Menagerie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, calm — a creature keeper's spellbook for a 9-year-old, never shouty.
+   IDEA: a vivarium + aquarium that fills up as she learns; each finished day hatches an egg.
+   PICTURE: the glass tanks with her creatures, top of the home screen.
+   COLOUR and TYPE: mint/turquoise lead, deep teal ink, gold accent, maroon for rare things. Fredoka + Nunito.
+   LAYOUT: one column, big tap targets for iPad; tanks, today's card, week strip, bonus, collection. */
+:root{
+--bg:#e4f6ef;--card:#ffffff;--ink:#0d3532;--soft:#4d6f6a;
+--teal:#11897b;--teal2:#2bb5a4;--mint:#c9f0e2;--gold:#f2b632;--gold-ink:#5a3d00;--maroon:#8b2131;
+--ok:#1f9d5a;--okbg:#e2f7ea;--no:#c2410c;--nobg:#fff0e6;
+--line:#cfe6de;--q-fill:#c9f0e2;--q-line:#11897b;
+--viv-top:#fbe7b5;--viv-bot:#f4d48f;--sand:#e8c27c;--rock:#b9a991;
+--aq-top:#8fe3dc;--aq-bot:#2aa8b0;--gravel:#d6cdbf;--frame:#0d3532}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;
+--bg:light-dark(#e4f6ef,#0b2321);--card:light-dark(#ffffff,#12322f);--ink:light-dark(#0d3532,#e5fbf4);--soft:light-dark(#4d6f6a,#9cc9bf);
+--teal:light-dark(#11897b,#3fd0bc);--teal2:light-dark(#2bb5a4,#2a9d8f);--mint:light-dark(#c9f0e2,#1a4541);--gold:#f2b632;--gold-ink:#5a3d00;--maroon:light-dark(#8b2131,#f07a8e);
+--ok:light-dark(#1f9d5a,#5be39a);--okbg:light-dark(#e2f7ea,#173d2b);--no:light-dark(#c2410c,#ffa070);--nobg:light-dark(#fff0e6,#3d2417);
+--line:light-dark(#cfe6de,#24504b);--q-fill:light-dark(#c9f0e2,#1f4f49);--q-line:light-dark(#11897b,#3fd0bc);
+--viv-top:light-dark(#fbe7b5,#3b3322);--viv-bot:light-dark(#f4d48f,#2c2618);--sand:light-dark(#e8c27c,#5a4a2b);--rock:light-dark(#b9a991,#4a4438);
+--aq-top:light-dark(#8fe3dc,#155a62);--aq-bot:light-dark(#2aa8b0,#0b3440);--gravel:light-dark(#d6cdbf,#3b3a36);--frame:light-dark(#0d3532,#071817)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3,.big{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,4.5vw,40px)}h2{font-size:24px}h3{font-size:19px}
+.wrap{max-width:900px;margin:0 auto;padding:14px max(4vw,14px) 40px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{min-height:52px;padding:12px 26px;border-radius:999px;background:var(--teal);color:#fff;font-family:Fredoka,Nunito,system-ui,sans-serif;font-size:21px;font-weight:600;box-shadow:0 4px 0 color-mix(in srgb,var(--teal) 60%,#000)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--teal) 60%,#000)}
+.btn.ghost{background:var(--mint);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.btn.gold{background:var(--gold);color:var(--gold-ink);box-shadow:0 4px 0 #b8841a}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.card{background:var(--card);border-radius:22px;padding:18px 20px;box-shadow:0 2px 0 var(--line)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--soft)}.small{font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}.top .row{flex-wrap:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:6px 14px 6px 8px;font-weight:800;box-shadow:0 2px 0 var(--line);white-space:nowrap}
+.pill svg{width:26px;height:26px}
+.hab{width:100%;height:auto;display:block;border-radius:22px}
+.stack{display:grid;gap:14px;margin-top:14px}
+.today{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.today .egg{width:92px;height:auto}
+.wobble{animation:wob 2.4s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes wob{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-8deg)}84%{transform:rotate(7deg)}92%{transform:rotate(-4deg)}}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.day{display:grid;gap:4px;justify-items:center;font-size:13px;font-weight:800;color:var(--soft)}
+.dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--mint);border:3px solid transparent}
+.dot.done{background:var(--teal2)}.dot.freeze{background:#d4ecff}.dot.today{border-color:var(--teal)}.dot.missed{opacity:.45}
+.dot svg{width:24px;height:24px}
+.seg{display:flex;background:var(--mint);border-radius:999px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:44px;border-radius:999px;font-weight:800;font-size:15px;padding:6px 8px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 2px 0 var(--line)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.coll{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.cr{background:var(--card);border-radius:18px;padding:10px;text-align:center;box-shadow:0 2px 0 var(--line);font-weight:800;font-size:14px}
+.cr svg{width:100%;height:auto}.cr .tag{font-size:12px;font-weight:800;text-transform:none;color:var(--soft)}
+.cr.rare .tag{color:var(--maroon)}.cr.legendary .tag{color:#b8841a}
+.badges{display:flex;flex-wrap:wrap;gap:10px}
+.badge{display:grid;justify-items:center;gap:4px;width:84px;text-align:center;font-size:12px;font-weight:800;line-height:1.2}
+.badge .m{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:Fredoka,Nunito,system-ui,sans-serif;font-size:18px;background:var(--gold);color:var(--gold-ink);box-shadow:inset 0 -4px 0 #c98f17}
+.badge.off .m{background:var(--mint);color:var(--soft);box-shadow:none}.badge.off{color:var(--soft)}
+/* quiz */
+.qtop{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.prog{flex:1;display:flex;gap:5px}.prog i{flex:1;height:10px;border-radius:9px;background:var(--mint)}
+.prog i.ok{background:var(--ok)}.prog i.no{background:var(--no)}.prog i.cur{background:var(--teal2)}
+.x{width:44px;height:44px;border-radius:50%;background:var(--card);font-size:22px;font-weight:800;box-shadow:0 2px 0 var(--line)}
+.qcard{background:var(--card);border-radius:26px;padding:clamp(18px,3vw,30px);box-shadow:0 3px 0 var(--line)}
+.qlabel{font-size:14px;font-weight:800;color:var(--teal);margin-bottom:6px}
+.qtext{font-size:clamp(20px,3vw,26px);line-height:1.35;font-weight:600}
+.qtext b{color:var(--teal)}
+.hint{font-size:15px;color:var(--soft);font-weight:600;margin-top:6px}
+.passage{background:var(--mint);border-radius:16px;padding:14px 16px;margin-bottom:14px;font-size:17px;line-height:1.6}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1;margin:0 3px;font-size:.85em}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 3px 2px}.fr span:last-child{padding-top:2px}
+.opt .fr{font-size:1.1em}
+.qsvg{display:block;margin:12px 0;max-width:100%;height:auto}
+.opts{display:grid;gap:10px;margin-top:18px}
+.opt{min-height:56px;text-align:left;padding:12px 18px;border-radius:16px;background:var(--mint);font-size:19px;font-weight:600;border:3px solid transparent}
+.opt:active{transform:scale(.99)}
+.opt.right{background:var(--okbg);border-color:var(--ok)}.opt.wrong{background:var(--nobg);border-color:var(--no)}
+.words{display:flex;flex-wrap:wrap;gap:8px 4px;margin-top:18px;align-items:center;font-size:clamp(20px,3vw,25px);font-weight:600}
+.w{min-height:48px;padding:6px 10px;border-radius:12px;background:var(--mint)}
+.w.right{background:var(--okbg);outline:3px solid var(--ok)}.w.wrong{background:var(--nobg);outline:3px solid var(--no)}
+.gw{padding:6px 2px}
+.gap{width:30px;height:48px;border-radius:10px;display:grid;place-items:center;color:var(--teal);font-weight:800}
+.gap::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line)}
+.gap.put::before{display:none}.gap.put.right{background:var(--okbg);color:var(--ok)}.gap.put.wrong{background:var(--nobg);color:var(--no)}
+.answer{margin-top:18px;min-height:64px;border-radius:16px;background:var(--mint);display:flex;align-items:center;justify-content:center;font-family:Fredoka,Nunito,system-ui,sans-serif;font-size:34px;font-weight:600;letter-spacing:.02em}
+.answer.empty{color:var(--soft);font-size:18px;font-family:Nunito}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.pad button{min-height:58px;border-radius:14px;background:var(--mint);font-family:Fredoka,Nunito,system-ui,sans-serif;font-size:26px;font-weight:600;box-shadow:0 3px 0 var(--line)}
+.pad button:active{transform:translateY(2px);box-shadow:none}
+.pad .go{background:var(--teal);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--teal) 60%,#000)}
+.pad .fn{font-size:19px}
+.fb{margin-top:16px;border-radius:18px;padding:14px 18px;display:grid;gap:6px}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--nobg)}
+.fb h3{font-size:21px}.fb.ok h3{color:var(--ok)}.fb.no h3{color:var(--no)}
+.next{margin-top:16px;display:flex;justify-content:flex-end}
+/* sprint */
+.sprint{text-align:center}
+.timer{height:14px;border-radius:9px;background:var(--mint);overflow:hidden;margin:6px 0 16px}.timer i{display:block;height:100%;background:var(--gold);width:100%;transition:width .2s linear}
+.sq{font-family:Fredoka,Nunito,system-ui,sans-serif;font-size:clamp(46px,9vw,72px);font-weight:600}
+.shake{animation:shk .3s}@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.score{font-family:Fredoka,Nunito,system-ui,sans-serif;font-size:22px}
+/* hatch */
+.hatch{text-align:center;display:grid;justify-items:center;gap:12px}
+.hatch .egg{width:170px;height:auto}
+.hatch .born{width:min(320px,80vw);height:auto;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;width:100%}
+.stat{background:var(--card);border-radius:16px;padding:12px;box-shadow:0 2px 0 var(--line)}
+.stat .big{font-size:30px;color:var(--teal)}
+/* parent */
+.par h1{font-size:30px}
+.owed{font-family:Fredoka,Nunito,system-ui,sans-serif;font-size:clamp(40px,8vw,60px);font-weight:600;color:var(--teal);line-height:1}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
+.bar .t{height:12px;border-radius:8px;background:var(--mint);overflow:hidden}.bar .t i{display:block;height:100%;background:var(--teal2)}
+.bar .t i.low{background:var(--no)}
+.bar .v{text-align:right;font-weight:800;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;white-space:nowrap}
+.inp{width:5em;min-height:44px;font:inherit;font-size:16px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}
+.status{font-size:13px;color:var(--soft);text-align:center;margin-top:20px}
+.link{color:var(--teal);font-weight:800;text-decoration:underline;min-height:44px;padding:8px}
+.hide{display:none!important}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.swim{animation:swim 5s ease-in-out infinite}.bob{animation:bob 3.5s ease-in-out infinite}.breathe{animation:breathe 4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes swim{50%{transform:translate(10px,-5px)}}@keyframes bob{50%{transform:translateY(-3px)}}@keyframes breathe{50%{transform:scaleY(1.03)}}
+.bubbles circle{animation:rise 4s linear infinite}.bubbles circle:nth-child(2){animation-delay:1.3s}.bubbles circle:nth-child(3){animation-delay:2.1s}.bubbles circle:nth-child(4){animation-delay:3s}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-280px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.today{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.dot{width:34px;height:34px}.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3.6em}.btn{font-size:19px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="sil"><feColorMatrix type="matrix" values="0 0 0 0 .5  0 0 0 0 .62  0 0 0 0 .6  0 0 0 .55 0"/></filter></svg>
+<div class="wrap" id="app"><p class="muted" style="text-align:center;margin-top:30vh">Opening the menagerie…</p></div>
+<div class="confetti" id="confetti"></div>
+<script src="qbank.js"></script>
+<script src="creatures.js"></script>
+<script>
+{
+/* ================= utilities ================= */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad2 = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const fromIso = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const addDays = (s, n) => { const d = fromIso(s); d.setDate(d.getDate() + n); return iso(d); };
+const today = () => iso(new Date());
+const weekKey = s => { const d = fromIso(s); return addDays(s, (5 - d.getDay() + 7) % 7); }; // week ends Friday (payday)
+const weekDays = wk => Array.from({ length: 7 }, (_, i) => addDays(wk, i - 6));
+const nice = s => fromIso(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+const pence = p => p >= 100 ? '£' + (p / 100).toFixed(2) : p + 'p';
+const KID = 'big';
+const PRAISE = ['Brilliant!', 'Spot on!', 'Magic!', 'Superb!', 'Nailed it!', 'Wonderful!', 'Yes — well done!', 'Clever stuff!'];
+const NOTQ = ['Not quite.', 'Nearly!', 'Good try.', 'Not this time.'];
+const ICON = {
+  lantern: `<svg viewBox="0 0 32 32"><path d="M16 3c3 5 8 8 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-5 0-9 1-12z" fill="#f2b632"/><path d="M16 15c2 3 4 4 4 7a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1 1 2 2 2 0-2 0-3 0-5z" fill="#fff4d0"/></svg>`,
+  star: `<svg viewBox="0 0 32 32"><path d="M16 3l3.9 8.1 8.9 1.2-6.5 6.2 1.6 8.8L16 23.1l-7.9 4.2 1.6-8.8-6.5-6.2 8.9-1.2z" fill="#f2b632" stroke="#c98f17" stroke-width="1.5"/></svg>`,
+  ice: `<svg viewBox="0 0 32 32"><path d="M16 3v26M5 9.5l22 13M27 9.5l-22 13" stroke="#3a8fd6" stroke-width="3" stroke-linecap="round"/></svg>`,
+  coin: `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#f2b632" stroke="#c98f17" stroke-width="2"/><text x="16" y="21" font-size="13" font-family="Fredoka" text-anchor="middle" fill="#5a3d00">£</text></svg>`
+};
+
+/* ================= state ================= */
+const blank = () => ({ v: 1, name: 'Me', days: {}, stats: {}, sprintPB: {}, creatures: {}, gems: 0, badges: {}, usedEng: [], usedRiddles: [], saveChoice: {}, best: 0, session: null, updated: 0 });
+const blankPay = () => ({ rate: 20, topup: 10, paid: {} });
+let gateOK = false; try { sessionStorage.removeItem('menagerie-gate'); } catch (e) {}
+let S = blank(), P = blankPay(), db = null, docRef = null, payRef = null, mode = 'local', writing = Promise.resolve(), dirty = false;
+
+function loadLocal() { try { const a = JSON.parse(localStorage.getItem('menagerie:' + KID) || 'null'); if (a && a.v) S = Object.assign(blank(), a); const b = JSON.parse(localStorage.getItem('menagerie-pay:' + KID) || 'null'); if (b) P = Object.assign(blankPay(), b); } catch (e) {} }
+function saveLocal() { try { localStorage.setItem('menagerie:' + KID, JSON.stringify(S)); localStorage.setItem('menagerie-pay:' + KID, JSON.stringify(P)); } catch (e) {} }
+function sane(o) { return o && typeof o === 'object' && typeof o.days === 'object' && typeof o.stats === 'object'; }
+function save() {
+  S.updated = Date.now(); saveLocal();
+  if (!docRef) return; if (dirty) return; dirty = true;
+  writing = writing.then(() => new Promise(r => setTimeout(r, 350))).then(() => { dirty = false; return docRef.set(JSON.parse(JSON.stringify(S))); }).catch(e => { dirty = false; if (e && e.code === 'unavailable') setTimeout(save, 1500); else setStatus('local'); });
+}
+let payWriting = Promise.resolve(), live = false;
+function subscribeLive() { if (live || !docRef) return; live = true; docRef.onSnapshot(sn => { if (sn.exists && sane(sn.data()) && !dirty && view === 'parent') { S = Object.assign(blank(), JSON.parse(JSON.stringify(sn.data()))); render(); } }, () => { live = false; }); }
+function savePay() { saveLocal(); if (!payRef) return; payWriting = payWriting.then(() => payRef.set(JSON.parse(JSON.stringify(P)))).catch(() => {}); }
+let storeOK = null, storeSince = null;
+function checkStore() { try { const k = 'menagerie-test'; localStorage.setItem(k, '1'); storeOK = localStorage.getItem(k) === '1'; localStorage.removeItem(k); let f = localStorage.getItem('menagerie-since:' + KID); if (!f) { f = new Date().toISOString(); localStorage.setItem('menagerie-since:' + KID, f); } storeSince = f; } catch (e) { storeOK = false; } try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {} }
+function setStatus(m) { mode = m; const el = $('#status'); if (!el) return; if (m === 'db') { el.textContent = 'Progress synced — your grown-ups can see it too.'; return; }
+  if (storeOK === false) { el.textContent = 'Warning: this browser is not saving progress. Ask a grown-up.'; el.style.color = 'var(--no)'; el.style.fontWeight = '800'; return; }
+  el.textContent = 'Progress saved on this device only' + (storeSince ? ' · saving since ' + new Date(storeSince).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + '.'; }
+
+async function connect() {
+  try {
+    if (typeof claude === 'undefined') { setStatus('local'); return; }
+    db = await Promise.race([claude.use('db'), new Promise(r => setTimeout(() => r(null), 10000))]);
+    if (!db) { setStatus('local'); return; }
+    docRef = db.doc('kids/' + KID); payRef = db.doc('kids/' + KID + '-pay');
+    const [a, b] = await Promise.all([docRef.get(), payRef.get()]);
+    if (a.exists && sane(a.data())) { const r = a.data(); if ((r.updated || 0) >= (S.updated || 0)) S = Object.assign(blank(), JSON.parse(JSON.stringify(r))); else save(); }
+    else if (S.updated) save();
+    if (b.exists) P = Object.assign(blankPay(), JSON.parse(JSON.stringify(b.data())));
+    setStatus('db'); saveLocal();
+    payRef.onSnapshot(sn => { if (sn.exists) { P = Object.assign(blankPay(), JSON.parse(JSON.stringify(sn.data()))); saveLocal(); if (view === 'home' || view === 'parent') render(); } }, () => {});
+    if (view === 'parent' && gateOK) subscribeLive();
+    render();
+  } catch (e) { setStatus('local'); }
+}
+
+/* ================= streak + money ================= */
+function streakInfo() {
+  const t = today(), done = d => !!(S.days[d] && S.days[d].done);
+  let d = done(t) ? t : addDays(t, -1), n = 0; const frozen = new Set(), freezeWeeks = new Set();
+  for (let k = 0; k < 2000; k++) {
+    if (done(d)) { n++; d = addDays(d, -1); continue; }
+    const wk = weekKey(d), prev = addDays(d, -1);
+    if (n >= 0 && !freezeWeeks.has(wk) && done(prev) && (n > 0 || d === addDays(t, -1))) { frozen.add(d); freezeWeeks.add(wk); d = prev; continue; }
+    break;
+  }
+  const freezeLeft = freezeWeeks.has(weekKey(t)) ? 0 : 1;
+  return { n, frozen, freezeLeft };
+}
+function payout(wk) {
+  const days = weekDays(wk).filter(d => S.days[d] && S.days[d].done).length;
+  const base = days * P.rate; const ch = S.saveChoice[wk] || 'spend';
+  const sv = ch === 'save' ? base : ch === 'half' ? Math.round(base / 2) : 0; const top = Math.round(sv * P.topup / 100);
+  return { days, base, spend: base - sv, save: sv, top, total: base + top, choice: ch };
+}
+
+/* ================= badges ================= */
+const BADGES = [
+  ['first', 'First egg', '1', s => cnt(s) >= 1], ['s3', '3-day streak', '3', s => s.best >= 3], ['s7', '7-day streak', '7', s => s.best >= 7],
+  ['s14', '14-day streak', '14', s => s.best >= 14], ['s30', '30-day streak', '30', s => s.best >= 30], ['s50', '50-day streak', '50', s => s.best >= 50], ['s100', '100-day streak', '100', s => s.best >= 100],
+  ['d10', '10 lessons', '10', s => cnt(s) >= 10], ['d25', '25 lessons', '25', s => cnt(s) >= 25], ['d50', '50 lessons', '50', s => cnt(s) >= 50], ['d100', '100 lessons', '100', s => cnt(s) >= 100],
+  ['perfect', 'Perfect 10', '10/10', s => Object.values(s.days).some(d => d.score === 10)], ['perfect5', 'Five perfect days', '5×', s => Object.values(s.days).filter(d => d.score === 10).length >= 5],
+  ['sprint15', 'Lightning fingers (15 in a sprint)', '15', s => Object.values(s.sprintPB).some(v => v >= 15)], ['sprint20', 'Speed spell (20 in a sprint)', '20', s => Object.values(s.sprintPB).some(v => v >= 20)],
+  ['riddle5', 'Riddle solver (5)', '?', s => (s.riddlesSolved || 0) >= 5], ['riddle20', 'Riddle master (20)', '??', s => (s.riddlesSolved || 0) >= 20],
+  ['punct', 'Comma keeper (25 punctuation right)', ',', s => (s.stats.punct ? s.stats.punct.c : 0) >= 25],
+  ['weekend', 'Weekend wizard', 'S+S', s => Object.keys(s.days).some(d => fromIso(d).getDay() === 6 && s.days[d].done && s.days[addDays(d, 1)] && s.days[addDays(d, 1)].done)],
+  ['comeback', 'Comeback kid', '↺', s => !!s.comeback], ['collect10', 'Collector (10 creatures)', 'C10', s => Object.keys(s.creatures).length >= 10]
+];
+function cnt(s) { return Object.values(s.days).filter(d => d.done).length; }
+
+/* ================= session ================= */
+function getDay() {
+  const t = today(); let ss = S.session;
+  if (!ss || ss.date !== t) {
+    ss = S.session = { date: t, gen: { stats: JSON.parse(JSON.stringify(S.stats)), usedEng: S.usedEng.slice(-120), usedRiddles: S.usedRiddles.slice(-35) }, phase: 'sprint', idx: 0, res: [], sprint: null, riddle: null };
+    save();
+  }
+  if (!dayCache || dayCache.date !== t) dayCache = QB.daily(t, ss.gen);
+  return dayCache;
+}
+let dayCache = null, view = 'home', sprintTimer = null, sp = null, cur = null;
+
+function finish() {
+  const ss = S.session, D = getDay(), t = ss.date; if (ss.reward) return;
+  const before = streakInfo().n; const prevBest = S.best;
+  const score = ss.res.filter(r => r.ok).length;
+  ss.res.forEach(r => { const st = S.stats[r.topic] || (S.stats[r.topic] = { c: 0, t: 0 }); st.t++; if (r.ok) st.c++; });
+  D.qs.forEach(q => { if (q.id) S.usedEng.push(q.id); }); S.usedEng = S.usedEng.slice(-150);
+  S.usedRiddles.push(D.riddle.id); S.usedRiddles = S.usedRiddles.slice(-40);
+  if (ss.riddle === true) S.riddlesSolved = (S.riddlesSolved || 0) + 1;
+  const hadBreak = cnt(S) > 0 && before === 0 && prevBest >= 3;
+  S.days[t] = { done: true, score, total: 10, table: D.table, sprint: ss.sprint || 0, riddle: ss.riddle === true, at: Date.now() };
+  if (hadBreak) S.comeback = true;
+  const st = streakInfo(); S.best = Math.max(S.best, st.n);
+  // rewards
+  const owned = S.creatures, pickFrom = rar => { const pool = CR.list.filter(c => c.rarity === rar); const fresh = pool.filter(c => !owned[c.id]); const r = QB.rng('egg|' + t + rar); return (fresh.length ? r.pick(fresh) : r.pick(pool)).id; };
+  const eggs = [];
+  if (st.n > 0 && st.n % 30 === 0 || cnt(S) === 100) eggs.push(['legendary', pickFrom('legendary')]);
+  else if (st.n > 0 && st.n % 7 === 0) eggs.push(['rare', pickFrom('rare')]);
+  else eggs.push(['common', pickFrom('common')]);
+  if (ss.riddle === true) { S.gems = (S.gems || 0) + 1; if (S.gems % 3 === 0) { const rares = CR.list.filter(c => c.rarity === 'rare'), taken = new Set(eggs.map(e => e[1])); const fresh = rares.filter(c => !owned[c.id] && !taken.has(c.id)); const r2 = QB.rng('gem|' + t); eggs.push(['rare', (fresh.length ? r2.pick(fresh) : r2.pick(rares)).id]); } }
+  eggs.forEach(e => owned[e[1]] = (owned[e[1]] || 0) + 1);
+  const newBadges = BADGES.filter(b => !S.badges[b[0]] && b[3](S)).map(b => b[0]); newBadges.forEach(b => S.badges[b] = t);
+  ss.reward = { eggs, newBadges, score, streak: st.n, hatched: 0 }; ss.phase = 'hatch';
+  save();
+}
+
+/* ================= rendering ================= */
+function go(v) { if (v !== 'parent') gateOK = false; view = v; if (v === 'parent' && gateOK) subscribeLive(); if (v !== 'parent' && location.hash === '#parent') history.replaceState(null, '', location.pathname + location.search); render(); window.scrollTo(0, 0); }
+function render() {
+  clearInterval(sprintTimer);
+  const app = $('#app');
+  if (view === 'parent') return renderParent(app);
+  if (view === 'collection') return renderCollection(app);
+  if (view === 'play') {
+    const ss = S.session; if (!ss || ss.date !== today()) { view = 'home'; return render(); }
+    if (ss.phase === 'sprint') return renderSprint(app);
+    if (ss.phase === 'quiz') return renderQuiz(app);
+    if (ss.phase === 'riddleOffer' || ss.phase === 'riddle') return renderRiddle(app);
+    if (ss.phase === 'hatch') return renderHatch(app);
+  }
+  renderHome(app);
+}
+function header(extra) {
+  const st = streakInfo(); const wk = payout(weekKey(today()));
+  return `<div class="top"><h1>My Menagerie</h1><div class="row">${extra || ''}<span class="pill" title="Streak">${ICON.lantern}${st.n}</span><span class="pill" title="Bonus this week">${ICON.coin}${pence(wk.base)}</span></div></div>`;
+}
+function renderHome(app) {
+  const t = today(), st = streakInfo(), wkKey = weekKey(t), pay = payout(wkKey), doneToday = !!(S.days[t] && S.days[t].done);
+  const ss = S.session && S.session.date === t ? S.session : null;
+  const D = doneToday ? null : getDay();
+  const tableName = D ? (D.table === 'mix' ? 'mixed tables' : D.table + '× table') : '';
+  const midnight = new Date(); midnight.setHours(24, 0, 0, 0); const left = Math.max(0, midnight - new Date()); const hh = Math.floor(left / 36e5), mm = Math.floor(left % 36e5 / 6e4);
+  const owned = Object.keys(S.creatures).length;
+  const week = weekDays(wkKey).map(d => { const dd = S.days[d]; const cls = dd && dd.done ? 'done' : st.frozen.has(d) ? 'freeze' : d < t ? 'missed' : ''; return `<div class="day"><span>${'SMTWTFS'[fromIso(d).getDay()]}</span><span class="dot ${cls} ${d === t ? 'today' : ''}">${dd && dd.done ? ICON.star : st.frozen.has(d) ? ICON.ice : ''}</span></div>`; }).join('');
+  const lastPaid = P.paid[wkKey];
+  let streakMsg;
+  if (st.n === 0 && S.best > 0) streakMsg = `Your creatures are all still here. Start a new streak today — your best ever is <b>${S.best} days</b>.`;
+  else if (st.n === 0) streakMsg = `Finish today’s lesson to light your first lantern.`;
+  else { const toGo = 7 - (st.n % 7); streakMsg = `<b>${st.n}-day streak</b>${S.best > st.n ? ` · best ${S.best}` : st.n > 1 && st.n === S.best ? ' · your best ever!' : ''}. ${doneToday && st.n % 7 === 0 ? 'A rare egg hatched today!' : `${toGo} more day${toGo === 1 ? '' : 's'} to a <b>rare egg</b>.`}`; }
+  app.innerHTML = header() + `
+  ${CR.habitat(S.creatures)}
+  ${owned === 0 ? `<p class="muted small" style="text-align:center;margin:8px 0 0">Your tanks are waiting for their first creature. Every lesson you finish hatches an egg.</p>` : ''}
+  <div class="stack">
+    <div class="card today">
+      ${doneToday ? `<div>${CR.svg(lastHatched() || 'leo', '', false).replace('<svg ', '<svg style="width:110px;height:auto" ')}</div>
+        <div><h2>All done for today!</h2><p class="muted" style="margin:6px 0 0">Score ${S.days[t].score}/10${S.days[t].sprint ? ` · sprint ${S.days[t].sprint}` : ''}. Your next egg will be ready in <b>${hh}h ${mm}m</b>. See you tomorrow!</p></div>`
+      : `<div class="wobble">${CR.egg(st.n > 0 && (st.n + 1) % 7 === 0 ? 'rare' : 'common')}</div>
+        <div><h2>${ss && ss.phase !== 'sprint' ? 'Carry on with today’s lesson' : 'Today’s lesson'}</h2>
+        <p class="muted" style="margin:6px 0 12px">1-minute ${tableName} sprint · 10 questions · a bonus riddle. About 10 minutes.${st.n > 0 && (st.n + 1) % 7 === 0 ? ' <b style="color:var(--maroon)">Today’s egg is rare!</b>' : ''}</p>
+        <button class="btn" id="start">${ss && ss.phase !== 'sprint' ? 'Carry on' : 'Start'}</button></div>`}
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>This week</h3><p class="muted small" style="margin:4px 0 12px">${streakMsg}</p><div class="week">${week}</div>
+        <p class="small muted" style="margin:12px 0 0">${st.freezeLeft ? `${ICON.ice.replace('<svg ', '<svg style="width:16px;height:16px;vertical-align:-3px" ')} You have <b>1 streak freeze</b> this week. If you miss one day, it keeps your streak safe.` : `${ICON.ice.replace('<svg ', '<svg style="width:16px;height:16px;vertical-align:-3px" ')} This week’s freeze has been used — it saved your streak!`}</p></div>
+      <div class="card"><h3>Friday pocket money bonus</h3>
+        <p style="margin:6px 0 2px"><span class="big" style="font-size:34px;color:var(--teal)">${pence(pay.base)}</span> <span class="muted small">so far · ${pay.days} of 7 days × ${P.rate}p</span></p>
+        <p class="small muted" style="margin:0 0 10px">Where should this week’s bonus go? Anything you save gets an extra <b>${P.topup}%</b> from Mum and Dad.</p>
+        <div class="seg" role="group" aria-label="Where the bonus goes">${[['spend', 'Spend'], ['half', 'Half & half'], ['save', 'Save']].map(([k, l]) => `<button data-ch="${k}" aria-pressed="${pay.choice === k}">${l}</button>`).join('')}</div>
+        <p class="small" style="margin:10px 0 0">${pay.save ? `Save ${pence(pay.save)} + top-up <b>${pence(pay.top)}</b> = ${pence(pay.save + pay.top)} saved` : 'Saving even a little earns a top-up.'}${lastPaid ? ' · <b>Paid</b>' : ''}</p></div>
+    </div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h3>My creatures · ${owned} of ${CR.list.length}</h3><button class="btn ghost" id="coll" style="min-height:44px;font-size:17px;padding:8px 18px">See collection</button></div>
+      <p class="small muted" style="margin:4px 0 0">Every lesson hatches an egg. Every 7th day in a row hatches a <b style="color:var(--maroon)">rare</b> one. Solve 3 riddles for a bonus rare egg (${(S.gems || 0) % 3}/3).</p></div>
+  </div>
+  <p class="status" id="status"></p><p style="text-align:center"><button class="link" id="grown">Grown-ups</button></p>`;
+  setStatus(mode);
+  const s = $('#start'); if (s) s.onclick = () => { getDay(); go('play'); };
+  $('#coll').onclick = () => go('collection');
+  $('#grown').onclick = () => go('parent');
+  app.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { S.saveChoice[wkKey] = b.dataset.ch; save(); render(); });
+}
+function lastHatched() { const ss = S.session; return ss && ss.reward && ss.reward.eggs.length ? ss.reward.eggs[ss.reward.eggs.length - 1][1] : Object.keys(S.creatures)[0]; }
+
+function renderCollection(app) {
+  const items = CR.list.map(c => { const n = S.creatures[c.id] || 0; return `<div class="cr ${c.rarity}">${CR.svg(c.id, '', !n)}<div>${n ? esc(c.name) : '???'}</div><div class="tag">${c.rarity === 'common' ? 'Common' : c.rarity === 'rare' ? 'Rare' : 'Legendary'}${n > 1 ? ` · ×${n}` : ''}</div></div>`; }).join('');
+  const bad = BADGES.map(b => `<div class="badge ${S.badges[b[0]] ? '' : 'off'}"><div class="m">${esc(b[2])}</div>${esc(b[1])}</div>`).join('');
+  app.innerHTML = header(`<button class="btn ghost" id="back" style="min-height:44px;font-size:17px;padding:8px 18px">Back</button>`) + `
+   <div class="stack"><div class="card"><h2>Collection</h2><p class="muted small" style="margin:4px 0 14px">Legendary creatures appear on 30-day streaks and on your 100th lesson.</p><div class="coll">${items}</div></div>
+   <div class="card"><h2>Badges</h2><p class="muted small" style="margin:4px 0 14px">${Object.keys(S.badges).length} of ${BADGES.length} earned.</p><div class="badges">${bad}</div></div></div>`;
+  $('#back').onclick = () => go('home');
+}
+
+/* ---------- sprint ---------- */
+function renderSprint(app) {
+  const D = getDay(), key = String(D.table), pb = S.sprintPB[key] || 0;
+  const tname = D.table === 'mix' ? 'Mixed tables' : `${D.table}× table`;
+  app.innerHTML = `<div class="qtop"><button class="x" id="quit" aria-label="Back">←</button><div class="prog"><i class="cur"></i>${'<i></i>'.repeat(10)}</div></div>
+  <div class="qcard sprint" id="sp"><div class="qlabel">Warm-up sprint · ${tname}</div>
+   <h2 style="margin:6px 0">How many can you get in 60 seconds?</h2>
+   <p class="muted">${pb ? `Your best is <b>${pb}</b>. Can you get <b>${pb + 1}</b>?` : 'This is your first go — set a record!'}</p>
+   <button class="btn gold" id="go" style="margin-top:10px">Ready, go!</button></div>`;
+  $('#quit').onclick = () => go('home');
+  $('#go').onclick = () => runSprint(D, key, pb);
+}
+function runSprint(D, key, pb) {
+  const r = QB.rng('sprint|' + D.date + '|' + Math.random()); const end = Date.now() + 60000; let q = QB.sprintQ(r, D.table), inp = '', score = 0, last = null;
+  const box = $('#sp');
+  box.innerHTML = `<div class="row" style="justify-content:space-between"><span class="score">Score: <b id="sc">0</b></span><span class="score" id="tl">60s</span></div><div class="timer"><i id="tb"></i></div>
+   <div class="sq" id="sq"></div><div class="answer empty" id="ans">type the answer</div>
+   <div class="pad" id="pad">${[7, 8, 9, 4, 5, 6, 1, 2, 3].map(n => `<button data-k="${n}">${n}</button>`).join('').replace(/(<button data-k="9">9<\/button>)/, '$1<button class="fn" data-k="del" aria-label="Delete">⌫</button>').replace(/(<button data-k="6">6<\/button>)/, '$1<button class="fn" data-k="clr">Clear</button>').replace(/(<button data-k="3">3<\/button>)/, '$1<button data-k="0">0</button>')}</div>`;
+  const draw = () => { $('#sq').textContent = q.q + ' = ?'; const a = $('#ans'); a.textContent = inp || 'type the answer'; a.classList.toggle('empty', !inp); };
+  const key_ = k => {
+    if (k === 'del') inp = inp.slice(0, -1); else if (k === 'clr') inp = ''; else if (inp.length < 4) inp += k;
+    const want = String(q.a);
+    if (inp === want) { score++; $('#sc').textContent = score; do { q = QB.sprintQ(r, D.table); } while (last && q.q === last); last = q.q; inp = ''; }
+    else if (inp.length >= want.length && k !== 'del' && k !== 'clr') { const a = $('#ans'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); setTimeout(() => { inp = ''; draw(); }, 250); }
+    draw();
+  };
+  $('#pad').onclick = e => { const b = e.target.closest('button'); if (b) key_(b.dataset.k); };
+  document.onkeydown = e => { if (view !== 'play' || !sprintTimer) return; if (/^[0-9]$/.test(e.key)) key_(e.key); else if (e.key === 'Backspace') key_('del'); };
+  draw();
+  sprintTimer = setInterval(() => {
+    const left = Math.max(0, end - Date.now()); $('#tb').style.width = (left / 600) + '%'; $('#tl').textContent = Math.ceil(left / 1000) + 's';
+    if (left <= 0) {
+      clearInterval(sprintTimer); sprintTimer = null; document.onkeydown = null;
+      const best = score > pb; if (best) S.sprintPB[key] = score; S.session.sprint = score; S.session.phase = 'quiz'; save();
+      box.innerHTML = `<div class="qlabel">Time’s up!</div><div class="sq">${score}</div><h2 style="margin-bottom:8px">${best ? (pb ? 'New personal best!' : 'First record set!') : score === pb ? 'Equal to your best!' : 'Good warm-up!'}</h2><p class="muted">${best ? `You beat ${pb} — brilliant.` : `Your best is ${pb}. Keep going and you’ll beat it.`}</p><button class="btn" id="cont" style="margin-top:12px">On to the questions</button>`;
+      if (best) burst(); $('#cont').onclick = () => render();
+    }
+  }, 200);
+}
+
+/* ---------- questions ---------- */
+function renderQuiz(app) {
+  const D = getDay(), ss = S.session;
+  if (ss.idx >= D.qs.length) { ss.phase = 'riddleOffer'; save(); return render(); }
+  const q = D.qs[ss.idx]; cur = { q, answered: ss.res[ss.idx] !== undefined, inp: '' };
+  const prog = D.qs.map((_, i) => `<i class="${ss.res[i] ? (ss.res[i].ok ? 'ok' : 'no') : i === ss.idx ? 'cur' : ''}"></i>`).join('');
+  const isMaths = QB.MATH_TOPICS.includes(q.topic);
+  app.innerHTML = `<div class="qtop"><button class="x" id="quit" aria-label="Back to home">←</button><div class="prog"><i class="ok"></i>${prog}</div></div>
+   <div class="qcard"><div class="qlabel">Question ${ss.idx + 1} of 10 · ${isMaths ? 'Maths' : 'English'} · ${esc(QB.TOPICS[q.topic])}</div>
+   ${q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}
+   <div class="qtext">${q.q}</div><div id="ui"></div><div id="fb"></div></div>`;
+  $('#quit').onclick = () => go('home');
+  const ui = $('#ui');
+  if (q.kind === 'mc') {
+    ui.innerHTML = `<div class="opts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+    ui.onclick = e => { const b = e.target.closest('.opt'); if (!b || cur.answered) return; const i = +b.dataset.i; const ok = i === q.a; b.classList.add(ok ? 'right' : 'wrong'); if (!ok) ui.querySelector(`[data-i="${q.a}"]`).classList.add('right'); answer(ok, q.opts[q.a]); };
+  } else if (q.kind === 'num') {
+    ui.innerHTML = `<div class="answer empty" id="ans">tap the numbers</div><div class="pad" id="pad">
+      ${['7', '8', '9', 'del', '4', '5', '6', '−', '1', '2', '3', '/', '0', '.', 'clr', 'go'].map(k => `<button data-k="${k}" class="${k === 'go' ? 'go' : /del|clr|−|\//.test(k) ? 'fn' : ''}" ${k === 'del' ? 'aria-label="Delete"' : ''}>${k === 'del' ? '⌫' : k === 'clr' ? 'Clear' : k === 'go' ? 'Check' : k}</button>`).join('')}</div>`;
+    const draw = () => { const a = $('#ans'); if (!a) return; a.textContent = cur.inp || 'tap the numbers'; a.classList.toggle('empty', !cur.inp); };
+    const press = k => {
+      if (cur.answered) return;
+      if (k === 'del') cur.inp = cur.inp.slice(0, -1); else if (k === 'clr') cur.inp = '';
+      else if (k === 'go') { if (!cur.inp) return; const ok = QB.checkNum(q, cur.inp.replace('−', '-')); answer(ok, q.money ? '£' + q.a : q.a); return; }
+      else if (cur.inp.length < 9) cur.inp += k;
+      draw();
+    };
+    $('#pad').onclick = e => { const b = e.target.closest('button'); if (b) press(b.dataset.k); };
+    document.onkeydown = e => { if (view !== 'play' || cur.q !== q) return; if (/^[0-9./]$/.test(e.key)) press(e.key); else if (e.key === '-') press('−'); else if (e.key === 'Backspace') press('del'); else if (e.key === 'Enter') press('go'); };
+  } else if (q.kind === 'tap') {
+    ui.innerHTML = `<div class="words">${q.words.map((w, i) => `<button class="w" data-i="${i}">${esc(w)}</button>`).join('')}</div>`;
+    ui.onclick = e => { const b = e.target.closest('.w'); if (!b || cur.answered) return; const i = +b.dataset.i, ok = i === q.a; b.classList.add(ok ? 'right' : 'wrong'); if (!ok) ui.querySelector(`[data-i="${q.a}"]`).classList.add('right'); answer(ok, q.words[q.a].replace(/[.,!?]/g, '')); };
+  } else if (q.kind === 'gap') {
+    ui.innerHTML = `<div class="words">${q.words.map((w, i) => `<span class="gw">${esc(w)}</span>${i < q.words.length - 1 ? `<button class="gap" data-i="${i}" aria-label="Comma after ${esc(w)}"></button>` : ''}`).join('')}</div>`;
+    ui.onclick = e => { const b = e.target.closest('.gap'); if (!b || cur.answered) return; const i = +b.dataset.i, ok = i === q.a; b.classList.add('put', ok ? 'right' : 'wrong'); b.textContent = ','; if (!ok) { const g = ui.querySelector(`[data-i="${q.a}"]`); g.classList.add('put', 'right'); g.textContent = ','; } answer(ok, q.words.map((w, k) => k === q.a ? w + ',' : w).join(' ')); };
+  }
+}
+function answer(ok, correctText) {
+  const ss = S.session, q = cur.q; cur.answered = true; document.onkeydown = null;
+  if (ss.res[ss.idx] === undefined) ss.res[ss.idx] = { ok, topic: q.topic };
+  save();
+  const r = QB.rng(ss.date + ss.idx);
+  $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><h3>${ok ? r.pick(PRAISE) : r.pick(NOTQ)}</h3>${ok ? '' : `<div>The answer is <b>${q.kind === 'mc' ? correctText : esc(correctText)}</b>.</div>`}<div class="small">${q.ex}</div></div>
+   <div class="next"><button class="btn" id="nx">${ss.idx === 9 ? 'Finish' : 'Next'}</button></div>`;
+  if (ok) burst(12);
+  $('#nx').onclick = () => { ss.idx++; save(); render(); window.scrollTo(0, 0); };
+  $('#nx').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/* ---------- riddle ---------- */
+function renderRiddle(app) {
+  const D = getDay(), ss = S.session, q = D.riddle, score = ss.res.filter(r => r.ok).length;
+  if (ss.phase === 'riddleOffer') {
+    app.innerHTML = `<div class="qcard" style="text-align:center;margin-top:20px"><div class="qlabel">Lesson complete · ${score}/10</div><h2 style="margin:8px 0">Fancy a bonus riddle?</h2>
+     <p class="muted">Solve it to earn a moonstone. Three moonstones hatch a <b style="color:var(--maroon)">rare egg</b>. You have ${(S.gems || 0) % 3}/3.</p>
+     <div class="row" style="justify-content:center;margin-top:12px"><button class="btn gold" id="yes">Yes please</button><button class="btn ghost" id="no">No thanks — hatch my egg</button></div></div>`;
+    $('#yes').onclick = () => { ss.phase = 'riddle'; save(); render(); };
+    $('#no').onclick = () => { ss.riddle = null; finish(); render(); };
+    return;
+  }
+  if (ss.riddle === true || ss.riddle === false) { app.innerHTML = `<div class="qcard"><div class="qlabel">Bonus riddle</div><div class="qtext">${q.q}</div><div class="fb ${ss.riddle ? 'ok' : 'no'}"><h3>${ss.riddle ? 'You earned a moonstone!' : 'Tricky one!'}</h3><div class="small">${q.ex}</div></div><div class="next"><button class="btn" id="nx">Hatch my egg</button></div></div>`; $('#nx').onclick = () => { finish(); render(); }; return; }
+  app.innerHTML = `<div class="qcard"><div class="qlabel">Bonus riddle</div><div class="qtext">${q.q}</div><div class="opts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div id="fb"></div></div>`;
+  app.querySelector('.opts').onclick = e => {
+    const b = e.target.closest('.opt'); if (!b || ss.riddle !== null && ss.riddle !== undefined) return; const ok = +b.dataset.i === q.a; ss.riddle = ok;
+    b.classList.add(ok ? 'right' : 'wrong'); if (!ok) app.querySelector(`[data-i="${q.a}"]`).classList.add('right');
+    $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><h3>${ok ? 'You earned a moonstone!' : 'Tricky one!'}</h3><div class="small">${q.ex}</div></div><div class="next"><button class="btn" id="nx">Hatch my egg</button></div>`;
+    if (ok) burst(); save(); $('#nx').onclick = () => { finish(); render(); };
+  };
+}
+
+/* ---------- hatch ---------- */
+function renderHatch(app) {
+  const rw = S.session.reward; if (!rw) { finish(); return render(); }
+  const i = rw.hatched || 0;
+  if (i < rw.eggs.length) {
+    const [rar] = rw.eggs[i];
+    app.innerHTML = `<div class="hatch" style="margin-top:6vh"><div class="qlabel">${rar === 'common' ? 'Your egg is ready' : rar === 'rare' ? 'A RARE egg!' : 'A LEGENDARY egg!'}</div><h1>Tap the egg to hatch it</h1><button id="egg" class="wobble" aria-label="Hatch the egg">${CR.egg(rar)}</button></div>`;
+    $('#egg').onclick = () => {
+      const id = rw.eggs[i][1], c = CR.list.find(x => x.id === id), n = S.creatures[id] || 1;
+      rw.hatched = i + 1; save(); burst(40);
+      app.innerHTML = `<div class="hatch" style="margin-top:4vh"><div class="qlabel" style="color:${rar === 'common' ? 'var(--teal)' : rar === 'rare' ? 'var(--maroon)' : '#b8841a'}">${rar === 'common' ? 'Hatched!' : rar === 'rare' ? 'Rare creature!' : 'Legendary creature!'}</div>
+       ${CR.svg(id, 'born')}<h1>${esc(c.name)}</h1><p class="muted">${n > 1 ? `Another one! You now have ${n}.` : 'New to your collection!'}</p><button class="btn" id="on">${rw.eggs.length > i + 1 ? 'There’s another egg!' : 'Carry on'}</button></div>`;
+      $('#on').onclick = () => render();
+    };
+    return;
+  }
+  const st = streakInfo(), pay = payout(weekKey(today()));
+  const nb = rw.newBadges.map(b => BADGES.find(x => x[0] === b)).filter(Boolean);
+  app.innerHTML = `<div class="hatch" style="margin-top:3vh"><h1>Lesson complete!</h1><p class="muted">${rw.score >= 9 ? 'Outstanding work today.' : rw.score >= 7 ? 'Really good work today.' : rw.score >= 5 ? 'Well done for finishing — the tricky ones are how we learn.' : 'Well done for sticking with it. Tomorrow’s another go.'}</p>
+   <div class="stats"><div class="stat"><div class="big">${rw.score}/10</div><div class="small muted">questions right</div></div><div class="stat"><div class="big">${S.session.sprint || 0}</div><div class="small muted">sprint score</div></div>
+   <div class="stat"><div class="big">${st.n}</div><div class="small muted">day streak</div></div><div class="stat"><div class="big">+${P.rate}p</div><div class="small muted">${pence(pay.base)} this week</div></div></div>
+   ${nb.length ? `<div class="card" style="width:100%"><h3>New badge${nb.length > 1 ? 's' : ''}!</h3><div class="badges" style="justify-content:center;margin-top:10px">${nb.map(b => `<div class="badge"><div class="m">${esc(b[2])}</div>${esc(b[1])}</div>`).join('')}</div></div>` : ''}
+   <button class="btn" id="home">See my menagerie</button></div>`;
+  $('#home').onclick = () => go('home');
+}
+
+/* ---------- parent ---------- */
+function renderParent(app) {
+  if (!gateOK) {
+    const a = 12 + Math.floor(Math.random() * 8), b = 13 + Math.floor(Math.random() * 7); let inp = '';
+    app.innerHTML = `<div class="qcard" style="max-width:460px;margin:8vh auto 0;text-align:center"><div class="qlabel">Grown-ups only</div><h2>What is ${a} × ${b}?</h2><div class="answer empty" id="ans">answer</div>
+     <div class="pad" id="pad">${['7', '8', '9', 'del', '4', '5', '6', 'clr', '1', '2', '3', 'go', '0'].map(k => `<button data-k="${k}" class="${k === 'go' ? 'go' : k.length > 1 ? 'fn' : ''}">${k === 'del' ? '⌫' : k === 'clr' ? 'Clear' : k === 'go' ? 'Open' : k}</button>`).join('')}</div>
+     <p><button class="link" id="back">Back to the game</button></p></div>`;
+    $('#pad').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k) return;
+      if (k === 'del') inp = inp.slice(0, -1); else if (k === 'clr') inp = ''; else if (k === 'go') { if (+inp === a * b) { gateOK = true; subscribeLive(); render(); return; } inp = ''; $('#ans').classList.add('shake'); }
+      else if (inp.length < 4) inp += k;
+      const el = $('#ans'); el.textContent = inp || 'answer'; el.classList.toggle('empty', !inp); };
+    $('#back').onclick = () => go('home');
+    return;
+  }
+  const t = today(), st = streakInfo(), wk = weekKey(t), prevWk = addDays(wk, -7);
+  const payWeek = !P.paid[prevWk] && payout(prevWk).days > 0 ? prevWk : wk; const pw = payout(payWeek);
+  const days = Object.entries(S.days).filter(([, d]) => d.done).sort((a, b) => a[0] < b[0] ? 1 : -1);
+  const last7 = days.filter(([d]) => d > addDays(t, -7)); const avg = last7.length ? (last7.reduce((a, [, d]) => a + d.score, 0) / last7.length).toFixed(1) : '–';
+  const topics = Object.entries(S.stats).filter(([, s]) => s.t > 0).map(([k, s]) => [k, s.c / s.t, s]).sort((a, b) => a[1] - b[1]);
+  const weak = topics.filter(([, a, s]) => s.t >= 4 && a < .7).slice(0, 3);
+  const pbs = Object.entries(S.sprintPB).sort((a, b) => (a[0] === 'mix') - (b[0] === 'mix') || a[0] - b[0]); const maxPb = Math.max(20, ...pbs.map(p => p[1]));
+  const strip = Array.from({ length: 28 }, (_, i) => addDays(t, i - 27)).map(d => { const x = S.days[d]; return `<span title="${nice(d)}" class="dot ${x && x.done ? 'done' : st.frozen.has(d) ? 'freeze' : 'missed'}" style="width:100%;aspect-ratio:1;height:auto;border-radius:6px">${''}</span>`; }).join('');
+  app.innerHTML = `<div class="par"><div class="top"><h1>Parent summary</h1><button class="btn ghost" id="back" style="min-height:44px;font-size:17px;padding:8px 18px">Back to the game</button></div>
+  <div class="stack">
+   <div class="card"><div class="qlabel">${payWeek === wk ? 'Payday Friday ' + nice(wk).replace(/^\w+ /, '') + ' (so far)' : 'Due from last week · Friday ' + nice(payWeek).replace(/^\w+ /, '')}</div>
+     <div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="owed">${pence(pw.total)}</div><div class="muted small">bonus on top of the usual £5 · ${pw.days}/7 days × ${P.rate}p${pw.top ? ` + ${pence(pw.top)} save top-up` : ''}</div></div>
+     ${P.paid[payWeek] ? `<span class="pill">${ICON.star}Paid ${nice(P.paid[payWeek].at)}</span>` : `<button class="btn gold" id="paid">Mark as paid</button>`}</div>
+     <table style="margin-top:12px"><tr><td>Into Spend</td><td class="n">${pence(pw.spend)}</td></tr><tr><td>Into Save (her choice: ${pw.choice === 'half' ? 'half & half' : pw.choice})</td><td class="n">${pence(pw.save)}</td></tr><tr><td>Save top-up (${P.topup}%) — from you</td><td class="n">${pence(pw.top)}</td></tr></table></div>
+   <div class="stats"><div class="stat"><div class="big">${st.n}</div><div class="small muted">current streak</div></div><div class="stat"><div class="big">${S.best}</div><div class="small muted">best streak</div></div><div class="stat"><div class="big">${cnt(S)}</div><div class="small muted">lessons done</div></div><div class="stat"><div class="big">${avg}</div><div class="small muted">avg score, last 7 days (/10)</div></div></div>
+   <div class="card"><h3>Last 4 weeks</h3><p class="small muted" style="margin:4px 0 10px">Green = done, blue = streak freeze used, faded = missed.</p><div style="display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px">${strip}</div></div>
+   ${weak.length ? `<div class="card" style="border:3px solid var(--no)"><h3>Worth practising</h3><p class="small" style="margin:6px 0 0">${weak.map(([k, a, s]) => `<b>${esc(QB.TOPICS[k])}</b> — ${Math.round(a * 100)}% (${s.c}/${s.t})`).join('<br>')}</p><p class="small muted" style="margin:6px 0 0">The app automatically gives more questions on her weaker topics.</p></div>` : ''}
+   <div class="grid2"><div class="card"><h3>Accuracy by topic</h3><p class="small muted" style="margin:4px 0 12px">Weakest first. Topics need a few attempts before they mean much.</p><div class="bars">${topics.length ? topics.map(([k, a, s]) => `<div class="bar"><span>${esc(QB.TOPICS[k] || k)}</span><span class="t"><i class="${a < .7 && s.t >= 4 ? 'low' : ''}" style="width:${Math.round(a * 100)}%"></i></span><span class="v">${Math.round(a * 100)}% <span class="muted small">/${s.t}</span></span></div>`).join('') : '<p class="muted small">No lessons yet.</p>'}</div></div>
+   <div class="card"><h3>Times-table sprint bests</h3><p class="small muted" style="margin:4px 0 12px">Correct answers in 60 seconds. Sundays are mixed tables.</p><div class="bars">${pbs.length ? pbs.map(([k, v]) => `<div class="bar"><span>${k === 'mix' ? 'Mixed' : k + '×'}</span><span class="t"><i style="width:${Math.round(v / maxPb * 100)}%"></i></span><span class="v">${v}</span></div>`).join('') : '<p class="muted small">No sprints yet.</p>'}</div></div></div>
+   <div class="card"><h3>Recent lessons</h3><div class="scroll"><table><tr><th>Day</th><th class="n">Score</th><th class="n">Sprint</th><th class="n">Riddle</th></tr>${days.slice(0, 14).map(([d, x]) => `<tr><td>${nice(d)}</td><td class="n">${x.score}/10</td><td class="n">${x.table === 'mix' ? 'mix' : x.table + '×'}: ${x.sprint}</td><td class="n">${x.riddle ? 'Solved' : '–'}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No lessons yet.</td></tr>'}</table></div></div>
+   <div class="card"><h3>Settings</h3><div class="row" style="margin-top:10px"><label>Bonus per day (p) <input class="inp" id="rate" type="number" min="0" max="100" value="${P.rate}"></label><label>Save top-up (%) <input class="inp" id="top" type="number" min="0" max="100" value="${P.topup}"></label><button class="btn ghost" id="sv" style="min-height:44px;font-size:17px">Save settings</button></div>
+     <p class="small muted" style="margin:8px 0 0">At ${P.rate}p a day and ${P.topup}% top-up, the most she can earn is ${pence(7 * P.rate + Math.round(7 * P.rate * P.topup / 100))} a week.</p>
+     <div class="row" style="margin-top:14px"><button class="btn ghost" id="reset" style="min-height:44px;font-size:16px">Restart today’s lesson</button><span class="small muted" id="rmsg">Use only if something went wrong. It doesn’t affect past days.</span></div>
+     <div class="row" style="margin-top:14px"><button class="btn ghost" id="wipe" style="min-height:44px;font-size:16px;color:var(--no)">Start fresh — erase all progress</button><span class="small muted" id="wmsg">Clears every lesson, creature, badge, streak and payment record on all devices. Your bonus settings are kept.</span></div></div>
+  </div><p class="status" id="status"></p></div>`;
+  setStatus(mode);
+  $('#back').onclick = () => go('home');
+  const pb = $('#paid'); if (pb) pb.onclick = () => { P.paid[payWeek] = { at: t, amount: pw.total }; savePay(); render(); };
+  $('#sv').onclick = () => { P.rate = Math.max(0, Math.min(100, +$('#rate').value || 0)); P.topup = Math.max(0, Math.min(100, +$('#top').value || 0)); savePay(); render(); };
+  let wArmed = false; $('#wipe').onclick = () => { if (!wArmed) { wArmed = true; $('#wmsg').textContent = 'Are you sure? Tap again to erase everything. This can’t be undone.'; return; } const keep = { rate: P.rate, topup: P.topup }; S = blank(); S.updated = Date.now(); P = Object.assign(blankPay(), keep); dayCache = null; save(); savePay(); render(); };
+  let armed = false; $('#reset').onclick = () => { if (!armed) { armed = true; $('#rmsg').textContent = 'Tap again to confirm. Today’s progress will be cleared.'; return; } if (S.days[t]) delete S.days[t]; S.session = null; dayCache = null; save(); render(); };
+}
+
+/* ---------- confetti ---------- */
+function burst(n) { n = n || 30; if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const c = $('#confetti'); const cols = ['#f2b632', '#2bb5a4', '#8b2131', '#5fd3bf', '#ffffff'];
+  for (let i = 0; i < n; i++) { const e = document.createElement('i'); e.style.left = Math.random() * 100 + 'vw'; e.style.background = cols[i % cols.length]; e.style.animationDelay = Math.random() * .4 + 's'; c.appendChild(e); setTimeout(() => e.remove(), 2400); } }
+
+/* ---------- boot ---------- */
+checkStore();
+loadLocal();
+view = location.hash === '#parent' ? 'parent' : 'home';
+window.addEventListener('hashchange', () => { if (location.hash === '#parent') go('parent'); });
+render();
+connect();
+setInterval(() => { if (view === 'home') render(); }, 60000);
+}
+</script>
+</body>
+</html>
