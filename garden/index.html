@@ -400,9 +400,17 @@ function renderCollection(app) {
 let tts = null, muted = false; try { muted = localStorage.getItem('garden-muted') === '1'; } catch (e) {}
 let ukVoice = null; function pickVoice() { try { const vs = speechSynthesis.getVoices(); ukVoice = vs.find(v => /en[-_]GB/i.test(v.lang) && /serena|kate|martha|stephanie|female|libby|sonia|google uk english female/i.test(v.name)) || vs.find(v => /en[-_]GB/i.test(v.lang)) || null; } catch (e) {} }
 try { if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } } catch (e) {}
-function fallbackSay(t) { try { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; u.rate = .9; u.pitch = 1.05; if (ukVoice) u.voice = ukVoice; speechSynthesis.speak(u); } catch (e) {} }
-function say(t) { if (muted || !t) return; if (!ukVoice) pickVoice(); if (ukVoice || !tts) { fallbackSay(t); return; } if (tts) tts.speak(t, { voice: 'airy', rate: .9, language: 'en' }).catch(e => { if (!e || e.code !== 'viewer_stopped') fallbackSay(t); }); else fallbackSay(t); }
-function hush() { try { if (tts) tts.stop(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
+let CLIPS = null; try { fetch('audio/index.json').then(r => r.ok ? r.json() : null).then(j => { CLIPS = j; }).catch(() => {}); } catch (e) {}
+const player = new Audio(); player.preload = 'auto'; let sayTok = 0;
+const normS = x => x.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+const splitS = t => normS(t).split(/(?<=[.?!])\s+/).map(normS).filter(Boolean);
+function fallbackSay(t, done) { try { if (!('speechSynthesis' in window)) { if (done) done(); return; } if (!ukVoice) pickVoice(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; u.rate = .9; u.pitch = 1.05; if (ukVoice) u.voice = ukVoice; if (done) { u.onend = done; u.onerror = done; } speechSynthesis.speak(u); } catch (e) { if (done) done(); } }
+function say(t) { if (muted || !t) return; hush(); const tok = ++sayTok, parts = splitS(t); let i = 0;
+  const next = () => { if (tok !== sayTok || i >= parts.length) return; const p = parts[i++]; const id = CLIPS ? CLIPS[p] : undefined;
+    if (id !== undefined) { player.onended = next; player.src = 'audio/' + id + '.mp3'; const pr = player.play(); if (pr && pr.catch) pr.catch(() => { if (tok === sayTok) fallbackSay(p, next); }); }
+    else fallbackSay(p, next); };
+  next(); }
+function hush() { sayTok++; try { player.onended = null; player.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
 const SPK = `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M5 12h6l8-6v20l-8-6H5z" fill="currentColor"/><path d="M23 11c2 2 2 8 0 10M26 8c4 4 4 12 0 16" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`;
 const TICK = `<svg viewBox="0 0 32 32" width="40" height="40" aria-hidden="true"><path d="M6 17l7 7L27 9" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ME = `<svg viewBox="0 0 80 80" width="90" height="90" aria-hidden="true"><circle cx="40" cy="26" r="14" fill="#ffcfb0"/><path d="M26 22c0-12 28-12 28 0-6-6-22-6-28 0z" fill="#7a4b2a"/><path d="M18 74c0-16 10-26 22-26s22 10 22 26z" fill="#ff7fae"/><circle cx="35" cy="27" r="2" fill="#3d1736"/><circle cx="45" cy="27" r="2" fill="#3d1736"/><path d="M36 32q4 3 8 0" stroke="#3d1736" stroke-width="1.8" fill="none"/></svg>`;
@@ -488,7 +496,7 @@ function renderGrown(app) {
   say(g.say);
   $('#quit').onclick = () => { hush(); go('home'); };
   $('#spk').onclick = () => say(g.say);
-  const mark = ok => { hush(); ss.gres[ss.gidx] = ok; const st = S.stats[g.topic] || (S.stats[g.topic] = { c: 0, t: 0 }); st.t++; if (ok) st.c++; ss.gidx++; if (ok) { burst(20); say('Super reading!'); } else say(`Good try. It says ${g.big}.`); save(); setTimeout(render, ok ? 700 : 1600); };
+  const mark = ok => { hush(); ss.gres[ss.gidx] = ok; const st = S.stats[g.topic] || (S.stats[g.topic] = { c: 0, t: 0 }); st.t++; if (ok) st.c++; ss.gidx++; if (ok) { burst(20); say('Super reading!'); } else say(g.topic === 'alien' ? 'Good try!' : g.sentence ? `Good try! It says: ${g.big}` : `Good try! It says ${g.big}.`); save(); setTimeout(render, ok ? 700 : 1600); };
   $('#yes').onclick = () => mark(true); $('#no').onclick = () => mark(false);
 }
 /* ---------- riddle ---------- */
