@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="North Pole HQ">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#06232a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>North Pole Mission Control · Shaw Household</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   NORTH POLE MISSION CONTROL — Crystal & Sparkle
+   Easy edits live in the CONFIG block in the <script> below.
+   ========================================================= */
+:root{
+  --bg:#06232a; --bg2:#0a3139; --panel:#0e3a43; --panel2:#124651;
+  --line:#1f6672; --mint:#5ef2c9; --mint2:#2fd0a8; --teal:#40c4d8;
+  --ice:#d9fbff; --text:#e6fbff; --muted:#8fc3cc;
+  --red:#ff4d6d; --red2:#d92c52; --pink:#ff8fc1; --gold:#ffd166;
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:"DM Sans",system-ui,-apple-system,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mono{font-family:"Space Mono",ui-monospace,monospace}
+.serif{font-family:"Fraunces",Georgia,serif}
+
+.app{display:grid;grid-template-columns:232px 1fr;height:100vh;height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+body.standalone .wall{display:none}
+/* mission card */
+.mission{display:flex;gap:18px;align-items:center;flex-wrap:wrap;
+  background:linear-gradient(120deg,rgba(255,209,102,.18),rgba(255,77,109,.14) 60%,rgba(94,242,201,.12))}
+.mission .castle{font-size:54px;line-height:1;filter:drop-shadow(0 0 14px rgba(255,209,102,.5))}
+.mission .when{margin-left:auto;text-align:center;background:rgba(6,35,42,.6);border:1px solid var(--gold);
+  border-radius:14px;padding:10px 18px}
+.mission .when b{display:block;font:900 30px Fraunces,serif;color:var(--gold);line-height:1}
+.mission .when small{font:700 10px "Space Mono",monospace;letter-spacing:.12em;color:#ffe7a8}
+.mission h4{margin:2px 0 4px;font:900 26px Fraunces,serif}
+.mission>div:nth-child(2){flex:1 1 300px}
+.mission p{margin:0;color:#d9f3f7;font-size:14.5px;max-width:620px}
+.mission .lbl{font:700 11px "Space Mono",monospace;letter-spacing:.12em;color:var(--gold)}
+
+/* ---------- SIDEBAR ---------- */
+.side{background:linear-gradient(180deg,#0b3640,#072a31);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding:18px 14px 14px;overflow-y:auto;position:relative;z-index:2}
+.logo{display:flex;gap:10px;align-items:center;padding:4px 6px 16px;border-bottom:1px solid var(--line)}
+.logo-badge{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#fff 0 28%,var(--red) 30%);
+  box-shadow:0 0 18px rgba(255,77,109,.6);display:grid;place-items:center;flex:none;animation:spin 18s linear infinite}
+.logo-badge svg{width:30px;height:30px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logo h1{margin:0;font-family:Fraunces,serif;font-size:21px;line-height:1.02}
+.logo small{display:block;font:700 9px "Space Mono",monospace;letter-spacing:.14em;color:var(--mint);margin-top:4px}
+.menu-h{display:flex;justify-content:space-between;font:700 10px "Space Mono",monospace;letter-spacing:.14em;
+  color:var(--mint);margin:16px 6px 8px}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;
+  font-weight:700;font-size:14px;text-align:left;color:#cfeff4;transition:.2s}
+.menu button:hover{background:rgba(94,242,201,.08)}
+.menu button.active{background:linear-gradient(90deg,rgba(94,242,201,.28),rgba(94,242,201,.12));
+  color:#fff;box-shadow:inset 0 0 0 1px rgba(94,242,201,.5)}
+.menu .ic{width:18px;text-align:center;opacity:.9}
+.menu .lock{margin-left:auto;font:700 9px "Space Mono",monospace;color:var(--red);letter-spacing:.08em}
+.menu button.locked{color:#9cc6cd}
+.status{margin-top:auto;padding-top:14px}
+.wall{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;border:1px solid var(--line);
+  border-radius:10px;font-weight:700;font-size:13px;margin-bottom:12px}
+.sys{font-size:12px}
+.sys .row{display:flex;justify-content:space-between;padding:3px 2px;color:#bfe4ea}
+.sys .row b{color:var(--mint);font-weight:700}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin-right:6px;
+  box-shadow:0 0 8px var(--mint);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.35}}
+.elfcard{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;padding:9px 10px;margin-top:8px;width:100%;text-align:left}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:900 15px Fraunces,serif;flex:none}
+.av.c{background:radial-gradient(circle at 35% 30%,#bff8ff,#3ab6d6);color:#063040;box-shadow:0 0 10px #6be3ff}
+.av.s{background:radial-gradient(circle at 35% 30%,#ffd9ec,#ff5fa2);color:#4a0624;box-shadow:0 0 10px #ff8fc1}
+.elfcard b{display:block;font-size:13px}
+.elfcard span{display:block;font-size:11px;color:var(--muted);line-height:1.25}
+.warn{font-size:10.5px;color:#7fb3bd;margin-top:10px;line-height:1.35;font-style:italic}
+
+/* ---------- MAIN ---------- */
+.main{overflow-y:auto;overflow-x:hidden;position:relative;-webkit-overflow-scrolling:touch}
+.hero{position:relative;height:210px;overflow:hidden;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#041d24 0%,#0b4250 60%,#2a8fa3 100%)}
+#snow{position:absolute;inset:0;width:100%;height:100%}
+.trees{position:absolute;left:0;right:0;bottom:0;height:120px;opacity:.85}
+.lights{position:absolute;left:0;right:0;top:0;height:46px;z-index:3}
+.hero-inner{position:absolute;left:28px;bottom:22px;right:300px;z-index:4}
+.tags{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.conf{background:var(--red);color:#fff;font:700 11px "Space Mono",monospace;letter-spacing:.12em;
+  padding:5px 10px;border-radius:6px;box-shadow:0 0 14px rgba(255,77,109,.55)}
+.eyes{font:700 11px "Space Mono",monospace;letter-spacing:.14em;color:#dffaff}
+.hero h2{margin:0;font-family:Fraunces,serif;font-weight:900;font-size:clamp(34px,5vw,54px);line-height:1;
+  text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.hero p{margin:6px 0 0;font-weight:700;color:#d6f6fb;font-size:15px}
+.datebox{position:absolute;right:24px;bottom:24px;z-index:4;background:rgba(6,35,42,.72);backdrop-filter:blur(6px);
+  border:1px solid rgba(94,242,201,.45);border-radius:14px;padding:12px 18px;min-width:220px}
+.datebox small{font:700 10px "Space Mono",monospace;letter-spacing:.14em;color:var(--mint)}
+.datebox .d{font:900 30px Fraunces,serif;line-height:1.05}
+.datebox .d2{font-size:13px;color:#cdeff4;font-weight:700}
+
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;padding:18px 20px 40px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden;
+  box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.04)}
+.card h3{margin:0 0 12px;display:flex;align-items:center;gap:8px;font:700 12px "Space Mono",monospace;
+  letter-spacing:.12em;text-transform:uppercase;color:#dffaff}
+.card h3 .r{margin-left:auto;font-family:"DM Sans";font-weight:700;letter-spacing:0;text-transform:none;
+  font-size:12px;color:var(--mint)}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;
+  border:1px solid rgba(94,242,201,.55);color:var(--mint);background:rgba(94,242,201,.08)}
+.pill.red{border-color:rgba(255,77,109,.7);color:#ff9fb2;background:rgba(255,77,109,.12)}
+.pill.live{background:var(--red);color:#fff;border-color:var(--red);animation:blink 1.4s infinite}
+
+/* assignment */
+.big{font:900 26px Fraunces,serif;margin:0}
+.file{display:flex;justify-content:space-between;align-items:center;font:700 12px "Space Mono",monospace;color:#bfe7ee;margin:4px 0 12px}
+.kv .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid rgba(64,196,216,.18);font-size:14px}
+.kv .row span{color:#a9d6de}.kv .row b{text-align:right}
+
+/* countdown */
+.count{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.sleeps{font:900 84px/0.9 Fraunces,serif;color:#fff;text-shadow:0 0 24px rgba(94,242,201,.45)}
+.sleeps-l{font:900 24px/1.05 Fraunces,serif}
+.tiles{display:flex;gap:10px;margin-left:auto}
+.tile{background:rgba(6,35,42,.6);border:1px solid rgba(94,242,201,.45);border-radius:12px;width:72px;padding:8px 0;text-align:center}
+.tile b{display:block;font:900 30px Fraunces,serif;line-height:1}
+.tile small{font:700 10px "Space Mono",monospace;letter-spacing:.12em;color:var(--mint)}
+
+/* nice list */
+.kid{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.kid .ini{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:900 22px Fraunces,serif;flex:none;
+  border:3px solid #fff}
+.ini.j{background:linear-gradient(135deg,#5ef2c9,#2a9fb4);color:#053039}
+.ini.f{background-color:#ff8fc1;color:#4a0624;
+  background-image:radial-gradient(ellipse 5px 4px at 20% 25%,#5a2a14 60%,transparent 62%),
+  radial-gradient(ellipse 4px 3px at 70% 30%,#5a2a14 60%,transparent 62%),
+  radial-gradient(ellipse 5px 3px at 40% 75%,#5a2a14 60%,transparent 62%),
+  radial-gradient(ellipse 3px 4px at 80% 75%,#5a2a14 60%,transparent 62%)}
+.kid h4{margin:0;font:900 22px Fraunces,serif}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.chip{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid rgba(255,255,255,.3);color:#dff}
+.statusbox{margin-left:auto;display:flex;gap:8px;align-items:center;background:rgba(94,242,201,.12);
+  border:1px solid rgba(94,242,201,.6);border-radius:12px;padding:6px 12px;cursor:pointer}
+.statusbox .tick{width:26px;height:26px;border-radius:50%;background:var(--mint);color:#053039;display:grid;place-items:center;font-weight:900}
+.statusbox small{display:block;font:700 9px "Space Mono",monospace;letter-spacing:.12em;color:var(--mint)}
+.statusbox b{font:900 15px Fraunces,serif}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cols h5{margin:0 0 6px;font:700 10px "Space Mono",monospace;letter-spacing:.14em;color:var(--mint)}
+.cols h5.red{color:#ff9fb2}
+.item{display:flex;gap:9px;align-items:flex-start;padding:6px 0}
+.item .i{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;font-weight:900;margin-top:1px}
+.item .i.g{background:rgba(94,242,201,.18);border:1.5px solid var(--mint);color:var(--mint)}
+.item .i.p{background:rgba(255,77,109,.18);border:1.5px solid var(--red);color:#ff9fb2}
+.item b{display:block;font-size:13.5px;line-height:1.2}
+.item span{display:block;font-size:12px;color:var(--muted);line-height:1.25}
+
+/* observations */
+.obs{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(64,196,216,.16)}
+.obs:first-of-type{border-top:0}
+.tag{flex:none;width:92px;text-align:center;font:700 9.5px "Space Mono",monospace;letter-spacing:.1em;padding:4px 0;border-radius:6px;
+  background:rgba(94,242,201,.2);color:var(--mint);border:1px solid rgba(94,242,201,.5)}
+.tag.p{background:rgba(255,77,109,.2);color:#ff9fb2;border-color:rgba(255,77,109,.6)}
+.obs p{margin:0;font-size:13.5px;line-height:1.35}
+.obs .who{font-size:11px;color:var(--muted);font-weight:700}
+
+/* spirit */
+.rings{display:flex;justify-content:space-around;margin-bottom:10px}
+.ring{position:relative;width:104px;height:104px;text-align:center}
+.ring svg{transform:rotate(-90deg)}
+.ring .n{position:absolute;inset:0;display:grid;place-content:center}
+.ring .n b{font:900 30px Fraunces,serif;line-height:1}
+.ring .n small{font-size:10px;color:var(--muted)}
+.ring .nm{font:700 11px "Space Mono",monospace;margin-top:4px;color:#dffaff}
+.bar{margin:7px 0}
+.bar .t{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-bottom:4px}
+.bar .t span{color:var(--muted)}
+.track{height:7px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.fill{height:100%;border-radius:9px;background:linear-gradient(90deg,var(--mint2),var(--mint));transition:width 1.2s ease}
+.fill.p{background:linear-gradient(90deg,var(--red2),var(--pink))}
+
+/* inbox */
+.mail{display:flex;gap:12px;align-items:center;padding:10px 8px;border-radius:10px;width:100%;text-align:left;
+  border-top:1px solid rgba(64,196,216,.16)}
+.mail:hover{background:rgba(94,242,201,.06)}
+.mail .from{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font:900 15px Fraunces,serif;
+  background:#fff;color:var(--red2);border:2px solid var(--red)}
+.mail .from.elf{background:linear-gradient(135deg,#6be3ff,#ff8fc1);color:#06232a;border-color:#fff}
+.mail .body{flex:1;min-width:0}
+.mail .sub{font-weight:700;font-size:14px;display:flex;gap:6px;align-items:center}
+.mail .sub .u{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+.mail .pre{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mail .tm{font:700 11px "Space Mono",monospace;color:#9fd2da;flex:none}
+
+/* sleigh */
+.sleigh{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:center}
+.map{background:radial-gradient(circle at 50% 0%,#1b6f7f,#0a3a44 70%);border:1px solid var(--line);border-radius:12px}
+.map svg{display:block;width:100%;height:auto}
+.flight b.big2{font:900 22px Fraunces,serif;display:block}
+.flight .route{color:var(--mint);font-weight:700;font-size:15px}
+.prog{display:flex;justify-content:space-between;font-weight:700;font-size:13px;margin:12px 0 5px}
+
+/* workshop */
+.wrow{padding:8px 0}
+.wrow .t{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:5px}
+.wrow .t b{font-family:Fraunces,serif;font-size:16px}
+.wrow .t span.s{color:var(--teal);font-weight:700;font-size:12.5px;margin-left:8px}
+.wrow .t .pc{font:700 12px "Space Mono",monospace;color:#dffaff}
+.wrow .t .lk{font:700 11px "Space Mono",monospace;color:var(--red)}
+.fill.w{background:linear-gradient(90deg,#9ff,#fff)}
+
+/* veg */
+.veg{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.vg{border:1px solid var(--line);border-radius:12px;padding:8px 6px 7px;text-align:center;background:rgba(6,35,42,.45)}
+.vg .e{font-size:28px;line-height:1.1}
+.vg .nm{font-size:12px;font-weight:700;margin:2px 0 5px}
+.vg .who{display:flex;gap:5px;justify-content:center}
+.vg .who button{width:30px;height:24px;border-radius:7px;font:900 12px Fraunces,serif;border:1px solid rgba(255,255,255,.25);color:#cde}
+.vg .who button.on.j{background:var(--mint);color:#053039;border-color:var(--mint);box-shadow:0 0 10px var(--mint)}
+.vg .who button.on.f{background:var(--pink);color:#4a0624;border-color:var(--pink);box-shadow:0 0 10px var(--pink)}
+.vegnote{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.vegtot{display:flex;gap:10px;margin-bottom:10px}
+.vegtot div{flex:1;border-radius:10px;padding:6px 10px;font-weight:700;font-size:13px}
+.vegtot .j{background:rgba(94,242,201,.12);border:1px solid rgba(94,242,201,.5)}
+.vegtot .f{background:rgba(255,143,193,.12);border:1px solid rgba(255,143,193,.5)}
+.vegtot b{font:900 20px Fraunces,serif;margin-right:4px}
+
+/* cocoa + payroll */
+.cocoa b.n{font:900 46px/1 Fraunces,serif;display:block;letter-spacing:-.01em}
+.cocoa small{color:var(--muted);font-weight:700}
+.snack{margin-top:12px;font-size:13px}
+.snack .row,.pay .row{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid rgba(64,196,216,.16)}
+.pay .row span{color:#bfe4ea}.pay .neg{color:#ff9fb2}
+.pay .tot{font:900 18px Fraunces,serif;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.payhead{display:flex;gap:8px;margin-bottom:8px}
+.payhead button{flex:1;padding:6px;border-radius:9px;border:1px solid var(--line);font-weight:700;font-size:13px}
+.payhead button.on{background:rgba(94,242,201,.18);border-color:var(--mint)}
+
+/* elf school */
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);font-weight:700;font-size:13.5px}
+.tabs button.on.j{background:rgba(94,242,201,.18);border-color:var(--mint)}
+.tabs button.on.f{background:rgba(255,143,193,.18);border-color:var(--pink)}
+.q{font:900 21px/1.2 Fraunces,serif;margin:4px 0 12px}
+.reveal{width:100%;padding:12px;border-radius:12px;border:1px dashed rgba(94,242,201,.6);font-weight:700;color:var(--mint);font-size:14px}
+.reveal.done{border-style:solid;background:rgba(94,242,201,.12);color:#fff;font:900 22px Fraunces,serif}
+.letters{display:flex;gap:10px;justify-content:center;margin:6px 0 12px}
+.letters span{width:52px;height:60px;border-radius:12px;background:#fff;color:#4a0624;display:grid;place-items:center;
+  font:900 34px "DM Sans",sans-serif;box-shadow:0 4px 0 var(--pink)}
+.bonds{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.bonds button{min-width:44px;height:40px;border-radius:10px;border:1px solid var(--line);font:900 18px Fraunces,serif}
+.bonds button.ok{background:var(--pink);color:#4a0624;border-color:var(--pink)}
+.small{font-size:12px;color:var(--muted)}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(2,14,18,.72);backdrop-filter:blur(4px);display:none;place-items:center;z-index:50;padding:20px}
+.modal.open{display:grid}
+.sheet{width:min(560px,100%);max-height:86vh;overflow:auto;background:linear-gradient(180deg,#134b57,#0c3740);border:1px solid var(--mint);
+  border-radius:18px;padding:22px 24px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.sheet .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sheet h4{margin:0;font:900 24px Fraunces,serif}
+.sheet .meta{font:700 11px "Space Mono",monospace;color:var(--mint);margin:6px 0 14px;letter-spacing:.06em}
+.sheet p{font-size:16px;line-height:1.55;margin:0 0 12px}
+.x{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);font-size:18px;flex:none}
+.denied{text-align:center}
+.denied .big3{font:900 34px Fraunces,serif;color:var(--red);margin:8px 0 2px;text-shadow:0 0 20px rgba(255,77,109,.6)}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.code{display:flex;gap:10px;justify-content:center;margin:16px 0}
+.code span{width:46px;height:54px;border-radius:10px;border:1px solid var(--mint);display:grid;place-items:center;font:900 26px "Space Mono",monospace}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center}
+.pad button{height:54px;border-radius:12px;background:rgba(94,242,201,.1);border:1px solid var(--line);font:700 22px "Space Mono",monospace}
+.pad button:active{background:rgba(94,242,201,.35)}
+.dmsg{min-height:44px;font-weight:700;margin-top:12px;color:#ffc2cf}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#fff;color:#06232a;
+  font-weight:700;padding:12px 20px;border-radius:99px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:.35s;z-index:60;max-width:90vw;text-align:center}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.sparkle{position:fixed;pointer-events:none;z-index:70;font-size:20px;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
+
+/* narrow / portrait */
+@media (max-width:1100px){
+  .c4,.c5,.c6,.c7,.c8{grid-column:span 12}
+  .hero-inner{right:24px;bottom:96px}
+  .datebox{left:28px;right:auto;bottom:18px;padding:8px 14px}
+  .datebox .d{font-size:22px}
+  .hero{height:250px}
+}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  .side{display:none}
+  .sleigh,.cols{grid-template-columns:1fr}
+  .tiles{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- =============== SIDEBAR =============== -->
+  <aside class="side">
+    <div class="logo">
+      <div class="logo-badge"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6H22l-6.2 4.6 2.4 7.6L12 17.2l-6.2 4.6 2.4-7.6L2 9.6h7.6z" fill="#ff4d6d"/></svg></div>
+      <div><h1>Santa's<br>Workshop</h1><small>NORTH POLE HQ</small></div>
+    </div>
+
+    <div class="menu-h"><span>SECRET MENU</span><span>LEVEL 9</span></div>
+    <nav class="menu" id="menu">
+      <button class="active" data-go="top"><span class="ic">▦</span>Mission Control</button>
+      <button data-go="nice"><span class="ic">☰</span>Nice List Registry</button>
+      <button data-go="inbox"><span class="ic">✉</span>Santa's Mailroom</button>
+      <button data-go="sleigh"><span class="ic">🛷</span>Sleigh &amp; Reindeer</button>
+      <button data-go="veg"><span class="ic">🥕</span>Veg-o-Meter</button>
+      <button data-go="workshop"><span class="ic">🎁</span>Toy Workshop</button>
+      <button data-go="school"><span class="ic">✎</span>Elf School</button>
+      <button data-go="cocoa"><span class="ic">☕</span>Cocoa Canteen</button>
+      <button class="locked" data-lock="Chimney Codes"><span class="ic">🔒</span>Chimney Codes<span class="lock">LOCKED</span></button>
+      <button class="locked" data-lock="Present List"><span class="ic">🔒</span>Present List<span class="lock">LOCKED</span></button>
+      <button class="locked" data-lock="Elf Selfies"><span class="ic">🔒</span>Elf Selfies<span class="lock">LOCKED</span></button>
+    </nav>
+
+    <div class="status">
+      <button class="wall" id="wallBtn">⛶ <span id="wallTxt">Full-screen wall display</span></button>
+      <div class="menu-h" style="margin-top:0"><span>SYSTEM STATUS</span><span id="sync">sync 2s ago</span></div>
+      <div class="sys">
+        <div class="row"><span><i class="dot"></i>Nice List sync</span><b>Live</b></div>
+        <div class="row"><span><i class="dot"></i>Reindeer telemetry</span><b>Online</b></div>
+        <div class="row"><span><i class="dot"></i>Aurora uplink</span><b>Strong</b></div>
+        <div class="row"><span><i class="dot"></i>Magic levels</span><b id="magic">97%</b></div>
+      </div>
+      <button class="elfcard" data-elf="crystal"><div class="av c">C</div><div><b>Crystal</b><span id="crystalStatus">Field Elf · On duty</span></div></button>
+      <button class="elfcard" data-elf="sparkle"><div class="av s">S</div><div><b>Sparkle</b><span id="sparkleStatus">Field Elf · On duty</span></div></button>
+      <div class="warn">Level 9 clearance required. If a child sees this screen, act natural and tell Santa.</div>
+    </div>
+  </aside>
+
+  <!-- =============== MAIN =============== -->
+  <main class="main" id="main">
+    <header class="hero" id="top">
+      <canvas id="snow"></canvas>
+      <svg class="lights" id="lights" viewBox="0 0 1200 46" preserveAspectRatio="none"></svg>
+      <svg class="trees" viewBox="0 0 1200 120" preserveAspectRatio="none" id="trees"></svg>
+      <div class="hero-inner">
+        <div class="tags"><span class="conf">🔒 CONFIDENTIAL</span><span class="eyes">ELF EYES ONLY · CLEARANCE LEVEL 9</span></div>
+        <h2 id="houseName">Shaw Household</h2>
+        <p id="heroSub">Live field report from Crystal &amp; Sparkle, assigned household elves</p>
+      </div>
+      <div class="datebox"><small>📅 TODAY'S DATE</small><div class="d" id="dDay">Friday</div><div class="d2" id="dDate">11 December 2026</div></div>
+    </header>
+
+    <section class="grid">
+
+      <!-- Countdown -->
+      <div class="card c12">
+        <div class="count">
+          <div class="sleeps" id="sleeps">14</div>
+          <div class="sleeps-l">sleeps until<br>Christmas</div>
+          <div class="tiles">
+            <div class="tile"><b id="cd">00</b><small>DAYS</small></div>
+            <div class="tile"><b id="ch">00</b><small>HRS</small></div>
+            <div class="tile"><b id="cm">00</b><small>MIN</small></div>
+            <div class="tile"><b id="cs">00</b><small>SEC</small></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Next mission -->
+      <div class="card c12 mission" id="mission">
+        <div class="castle">🏰</div>
+        <div>
+          <div class="lbl">⭐ NEXT FAMILY MISSION · INTERCEPTED BY ELF INTELLIGENCE</div>
+          <h4 id="mName">Christmas at Chatsworth</h4>
+          <p id="mText"></p>
+        </div>
+        <div class="when"><b id="mWhen">Sunday</b><small id="mSub">MISSION DAY</small></div>
+      </div>
+
+      <!-- Assignment -->
+      <div class="card c4">
+        <h3>⌂ Active household assignment</h3>
+        <p class="big">The Shaw Family</p>
+        <div class="file"><span>FILE NP-2026-1201</span><span class="pill">● Active</span></div>
+        <div class="kv">
+          <div class="row"><span>Assigned elves</span><b>Crystal &amp; Sparkle</b></div>
+          <div class="row"><span>Location</span><b>Sale, Cheshire</b></div>
+          <div class="row"><span>Children on file</span><b>Jemima &amp; Florence</b></div>
+          <div class="row"><span>Arrived</span><b>1 December</b></div>
+          <div class="row"><span>Days on duty</span><b id="daysOn">11</b></div>
+          <div class="row"><span>Assignment ends</span><b>Christmas Eve</b></div>
+          <div class="row"><span>Nightly report</span><b>Sent at bedtime</b></div>
+        </div>
+      </div>
+
+      <!-- Nice list -->
+      <div class="card c8" id="nice">
+        <h3>☰ Nice List report <span class="r">Reviewed nightly by Santa</span></h3>
+        <div id="kids"></div>
+      </div>
+
+      <!-- Observations -->
+      <div class="card c7">
+        <h3>👁 Crystal &amp; Sparkle's observations <span class="r">Sent to Santa at bedtime</span></h3>
+        <div id="obs"></div>
+      </div>
+
+      <!-- Spirit scores -->
+      <div class="card c5">
+        <h3>✦ Christmas spirit scores <span class="r">Updated today</span></h3>
+        <div class="rings" id="rings"></div>
+        <div id="bars"></div>
+        <div class="small" style="margin-top:8px">Target: 95 by Christmas Eve 🎯</div>
+      </div>
+
+      <!-- Inbox -->
+      <div class="card c7" id="inbox">
+        <h3>✉ Emails from Santa <span class="pill red" id="unread">3 new</span></h3>
+        <div id="mails"></div>
+      </div>
+
+      <!-- Payroll -->
+      <div class="card c5">
+        <h3>🍬 Elf payroll <span class="r">Approved by Mrs Claus</span></h3>
+        <div class="payhead"><button class="on" data-pay="crystal">Crystal</button><button data-pay="sparkle">Sparkle</button></div>
+        <div class="pay" id="pay"></div>
+        <div class="small" style="margin-top:8px">Paid on Fridays, in candy canes. Veg tried by the girls = bonus canes!</div>
+      </div>
+
+      <!-- Sleigh -->
+      <div class="card c12" id="sleigh">
+        <h3>🛷 Live sleigh tracking <span class="pill live" style="margin-left:auto">● LIVE</span></h3>
+        <div class="sleigh">
+          <div class="map">
+            <svg viewBox="0 0 400 300" id="mapsvg">
+              <defs>
+                <radialGradient id="pole" cx="50%" cy="0%" r="60%"><stop offset="0" stop-color="#bff8ff" stop-opacity=".35"/><stop offset="1" stop-color="#bff8ff" stop-opacity="0"/></radialGradient>
+              </defs>
+              <rect width="400" height="300" fill="url(#pole)"/>
+              <g fill="none" stroke="#6fd6e6" stroke-opacity=".18">
+                <circle cx="200" cy="10" r="70"/><circle cx="200" cy="10" r="140"/><circle cx="200" cy="10" r="210"/><circle cx="200" cy="10" r="280"/>
+                <line x1="200" y1="10" x2="20" y2="300"/><line x1="200" y1="10" x2="110" y2="300"/><line x1="200" y1="10" x2="290" y2="300"/><line x1="200" y1="10" x2="380" y2="300"/>
+              </g>
+              <g fill="#5ad0e0" fill-opacity=".55" stroke="#bff8ff" stroke-opacity=".35">
+                <path d="M40 70 C70 40 140 45 160 80 C170 110 150 150 120 185 C100 205 80 200 70 175 C55 140 30 110 40 70Z"/>
+                <path d="M168 168 C180 160 200 162 204 172 C206 182 190 188 176 186 C164 184 160 176 168 168Z"/>
+                <path d="M290 95 C320 90 350 110 352 150 C354 190 335 230 315 245 C300 255 290 240 296 220 C302 200 286 190 280 170 C272 140 268 105 290 95Z"/>
+                <path d="M222 214 C232 208 244 214 242 228 C246 240 248 256 240 270 C232 282 218 280 214 268 C210 256 220 248 216 238 C212 228 214 220 222 214Z"/>
+                <path d="M200 232 C206 228 212 236 208 246 C204 252 196 250 196 244 C194 238 196 234 200 232Z"/>
+              </g>
+              <g font-family="Space Mono, monospace" font-size="9" font-weight="700" fill="#e6fbff" fill-opacity=".8">
+                <text x="62" y="120">GREENLAND</text><text x="160" y="200">ICELAND</text><text x="300" y="160">NORWAY</text>
+              </g>
+              <path id="route" d="M200 18 C 205 90, 175 150, 196 190 S 232 230, 226 262" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 5" stroke-opacity=".85"/>
+              <circle cx="200" cy="18" r="6" fill="#fff"/><circle cx="200" cy="18" r="11" fill="none" stroke="#fff" stroke-opacity=".5"/>
+              <text x="212" y="22" font-family="Space Mono, monospace" font-size="10" font-weight="700" fill="#fff">NORTH POLE</text>
+              <circle cx="226" cy="262" r="6" fill="#ff4d6d"/><circle cx="226" cy="262" r="12" fill="none" stroke="#ff4d6d" stroke-opacity=".6"><animate attributeName="r" values="7;16;7" dur="2s" repeatCount="indefinite"/></circle>
+              <text x="240" y="266" font-family="Space Mono, monospace" font-size="10" font-weight="700" fill="#fff">SALE</text>
+              <g id="sleighDot"><circle r="9" fill="#ffd166" opacity=".35"/><text text-anchor="middle" y="5" font-size="15">🛷</text></g>
+            </svg>
+          </div>
+          <div class="flight">
+            <b class="big2" id="flightNo">Practice flight 5 of 6</b>
+            <div class="route">North Pole → Sale</div>
+            <div class="prog"><span id="flown">0% flown</span><span id="lands">Lands 00:00</span></div>
+            <div class="track" style="height:9px"><div class="fill w" id="flightBar" style="width:0%"></div></div>
+            <div class="kv" style="margin-top:12px">
+              <div class="row"><span>Position</span><b id="fPos">North Pole</b></div>
+              <div class="row"><span>Speed</span><b id="fSpd">0 mph</b></div>
+              <div class="row"><span>Altitude</span><b id="fAlt">0 ft</b></div>
+              <div class="row"><span>To Sale</span><b id="fMiles">2,450 miles</b></div>
+              <div class="row"><span>Reindeer</span><b>9 of 9 ready</b></div>
+              <div class="row"><span>Lead reindeer</span><b id="fLead">Rudolph</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Veg-o-meter -->
+      <div class="card c7" id="veg">
+        <h3>🥕 The Great Veg-o-Meter <span class="r">Tap J or F when a new veg is tried</span></h3>
+        <div class="vegtot"><div class="j"><b id="vegJ">0</b>Jemima's veg</div><div class="f"><b id="vegF">0</b>Florence's veg</div></div>
+        <div class="veg" id="vegGrid"></div>
+        <p class="vegnote">⚠️ Elf diet on file: sweets, chocolate, marshmallows, hot chocolate. <b>Not suitable for children!</b> Santa's reindeer eat carrots every day, which is why they fly so fast.</p>
+      </div>
+
+      <!-- Elf school -->
+      <div class="card c5" id="school">
+        <h3>✎ Elf School <span class="r">New challenge every day</span></h3>
+        <div class="tabs"><button class="on j" data-tab="j">Jemima's riddle</button><button class="f" data-tab="f">Florence's word</button></div>
+        <div id="schoolBody"></div>
+      </div>
+
+      <!-- Workshop -->
+      <div class="card c7" id="workshop">
+        <h3>🎁 Production <span class="r mono">TOY WORKSHOP · ORDER SHW-26</span></h3>
+        <div id="ws"></div>
+      </div>
+
+      <!-- Cocoa -->
+      <div class="card c5 cocoa" id="cocoa">
+        <h3>☕ Hot chocolate count <span class="r">● Counting live</span></h3>
+        <b class="n" id="cocoaN">2,780,700</b>
+        <small>cups poured at the North Pole this December</small>
+        <div class="snack">
+          <div class="row"><span>Marshmallows eaten by Sparkle (today)</span><b id="mm">11</b></div>
+          <div class="row"><span>Hot chocolates had by Crystal (today)</span><b>4</b></div>
+          <div class="row"><span>Vegetables eaten by elves (ever)</span><b>0 😬</b></div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   CONFIG — edit this bit to update the screen each night
+   ========================================================= */
+const CONFIG = {
+  town: "Sale",
+  kids: [
+    { id:"j", name:"Jemima", year:"Year 4", chips:["Bookworm","Maths whizz","Reptile fan","Harry Potter"],
+      good:[
+        ["Brilliant at school","Working hard every single day"],
+        ["Super reader","Nose in a book every chance she gets"],
+        ["Maths magic","Quick, careful and getting faster"]
+      ],
+      work:[
+        ["Tidy bedroom","Elves can't find the floor!"],
+        ["Try a new vegetable","Be braver than the elves"]
+      ],
+      spirit:88 },
+    { id:"f", name:"Florence", year:"Year 1", chips:["Phonics star","Capybara fan","Leopard print","Pink!"],
+      good:[
+        ["Brilliant at school","Trying her best every day"],
+        ["Phonics superstar","Sounding out words and learning to read"],
+        ["Number bonds","Counting in 2s, 5s and 10s"],
+        ["Gives tidying a go","Gold star for trying"]
+      ],
+      work:[
+        ["Sharing & kindness","Be extra kind to Jemima"],
+        ["Fewer arguments","Talk it out, calm and kind"],
+        ["Try a new vegetable","Be braver than the elves"]
+      ],
+      spirit:86 }
+  ],
+  mission: { name:"Christmas at Chatsworth", date:"2026-12-13",
+    text:"Top-secret intel: Jemima and Florence are off to see Christmas at Chatsworth with Daddy, Nanny, Grandad and the family. Elf orders: count the Christmas trees, spot the twinkliest room, share nicely in the car, and report back to Crystal & Sparkle!" },
+  observations: [
+    ["MISSION","g","Elf Intelligence has learned of a trip to Christmas at Chatsworth on Sunday. Crystal & Sparkle have asked for a FULL report afterwards!","Both"],
+    ["READING","g","Jemima read loads today. Crystal tried to read over her shoulder and fell off the shelf.","Crystal"],
+    ["PHONICS","g","Florence sounded out tricky words like a superstar. Sparkle is taking notes!","Sparkle"],
+    ["MATHS","g","Jemima's maths was top work again. The Counting Department want to hire her.","Crystal"],
+    ["NUMBERS","g","Florence counted in 2s, 5s and 10s faster than Dasher. The reindeer are impressed.","Sparkle"],
+    ["TIDYING","p","Bedroom floors spotted under lots of stuff. Florence gave tidying a go, gold star! Jemima, a 10-minute tidy blitz would earn top marks.","Crystal"],
+    ["KINDNESS","p","A little argument was overheard. Sharing nicely with Jemima earns DOUBLE Nice List points, Florence.","Sparkle"],
+    ["VEGETABLES","p","Sweets, chocolate, marshmallows… wait, that's the ELVES' dinner. Girls, please try a new veg!","Both"]
+  ],
+  bars: [
+    ["Reading power",95,"g"],["Maths & number magic",93,"g"],["Phonics power",94,"g"],
+    ["Kindness & sharing",78,"p"],["Tidy bedroom",62,"p"],["Veg bravery",null,"p"]
+  ],
+  emails: [
+    { from:"Santa", to:"Jemima & Florence", sub:"Special mission: Christmas at Chatsworth 🏰", time:"05:47", unread:true,
+      body:["Ho ho ho, Jemima and Florence!","My elves have told me some VERY exciting news. On Sunday you're going to see Christmas at Chatsworth with Daddy, Nanny, Grandad and the family!","Chatsworth is a very grand house, and at Christmas it's full of decorations and twinkly lights. Mrs Claus says it's one of the most Christmassy places she knows.","I have a special mission for you:<br>🌲 Count all the Christmas trees you spot. Florence, can you count them in 2s?<br>✨ Jemima, find the most magical room and tell Crystal all about it.<br>🤝 Share nicely and be kind to each other in the car.<br>🧤 Hold hands with the grown-ups and stay close.","Crystal and Sparkle will stay at home to guard the house. Elves are far too small for car journeys!","Love,<br><b>Santa</b> 🎅","P.S. Look out for anything that reminds you of the North Pole. My elves love hearing about it."] },
+    { from:"Santa", to:"Jemima", sub:"Tremendous reading, Jemima!", time:"07:12", unread:true,
+      body:["Ho ho ho, Jemima!","Crystal tells me you've had your nose in a book every chance you get. Mrs Claus says reading is the best magic there is, and she would know!","Your maths at school has been brilliant too. The elves in the Counting Department keep asking how you got so fast.","One teeny thing: Crystal says your bedroom floor is getting very hard to find. Could you have a tidy-up so my elves don't trip over at night?","Love,<br><b>Santa</b> 🎅","P.S. Is it true you like geckos and chameleons? We have a chameleon at the North Pole. Nobody has seen him for three weeks."] },
+    { from:"Santa", to:"Florence", sub:"Florence, phonics superstar!", time:"07:05", unread:true,
+      body:["Ho ho ho, Florence!","Sparkle heard you sounding out words and counting in 2s, 5s and 10s. 2, 4, 6, 8… the reindeer tried and only got to 3!","I hear you give tidying a go too. Thank you, that makes me very happy.","My Christmas wish for you: share nicely and be extra kind to Jemima. Big sisters are very special.","Love,<br><b>Santa</b> 🎅","P.S. Is it true you love capybaras? We don't have any at the North Pole… yet."] },
+    { from:"Santa", to:"Jemima & Florence", sub:"The Great Vegetable Challenge 🥕", time:"06:58", unread:true,
+      body:["Dear Jemima and Florence,","I have a confession. My elves eat NOTHING but sweets, chocolate, marshmallows and hot chocolate. Crystal had FOUR hot chocolates yesterday!","So I need your help. Please try a new vegetable this week. Every new one you try lights up a star on the Veg-o-Meter, and the elves get bonus candy canes for teaching you.","My reindeer eat carrots every day, which is how they fly so fast.","Love,<br><b>Santa</b> 🎅"] },
+    { from:"Crystal & Sparkle", to:"Santa", sub:"Sent: Nightly report 🌙", time:"03:14", elf:true,
+      body:["Dear Santa,","Report from the Shaw house:","✅ Both girls brilliant at school AGAIN.<br>✅ Jemima read loads.<br>✅ Florence did amazing phonics and number bonds.<br>🔍 Bedroom tidiness: still under investigation.<br>🥦 We tried a sprout. We did not like the sprout.","Sparkle ate 11 marshmallows (Crystal says it was 14).","Love,<br><b>Crystal &amp; Sparkle</b> ✨","P.S. Please send more hot chocolate."] },
+    { from:"Mrs Claus", to:"Jemima & Florence", sub:"Room inspection notice 🧹", time:"Yesterday",
+      body:["Hello girls,","The North Pole Tidy Squad will be inspecting bedrooms before Christmas Eve.","Florence, you've been giving it a go. Well done!<br>Jemima, a quick tidy blitz would earn top marks.","Tip from the elves: put on a Christmas song and see if you can tidy before it finishes!","Love,<br><b>Mrs Claus</b> 🍪"] }
+  ],
+  veg: [["🥕","Carrot"],["🥦","Broccoli"],["🫛","Peas"],["🌽","Sweetcorn"],["🫑","Pepper"],["🥒","Cucumber"],["🥬","Sprouts"],["🍄","Mushroom"]],
+  riddles: [
+    ["What has to be broken before you can use it?","An egg! 🥚"],
+    ["I have keys but I can't open any locks. What am I?","A piano! 🎹"],
+    ["What gets wetter the more it dries?","A towel! 🛁"],
+    ["What has a neck but no head?","A bottle! 🍾"],
+    ["Why did the elf go to school?","To learn the ELF-abet! 🔤"],
+    ["What can you catch but not throw?","A cold! 🤧"],
+    ["What do you call a reptile that solves mysteries?","An investi-GATOR! 🐊"],
+    ["What goes up but never comes down?","Your age! 🎂"]
+  ],
+  words: [["elf","🧝"],["hat","🎩"],["sock","🧦"],["cup","☕"],["fox","🦊"],["bed","🛏️"],["sun","☀️"],["jet","✈️"]],
+  elfStatus: {
+    crystal:["Typing nightly report","Reading over Jemima's shoulder","Hiding from the sprout","Checking the Nice List twice","On hot chocolate number 4"],
+    sparkle:["Eating a marshmallow","Practising phonics with Florence","Looking for capybaras","Polishing the sleigh bells","Eating another marshmallow"]
+  }
+};
+
+/* ========================================================= */
+const $ = s => document.querySelector(s);
+const now = () => new Date();
+const fmt = n => n.toLocaleString("en-GB");
+const pad = n => String(n).padStart(2,"0");
+const dayIdx = () => { const d=now(); return Math.floor((d - new Date(d.getFullYear(),0,0))/864e5); };
+
+/* ---- date + days on duty ---- */
+function setDate(){
+  const d=now();
+  $("#dDay").textContent=d.toLocaleDateString("en-GB",{weekday:"long"});
+  $("#dDate").textContent=d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+  const on = d.getMonth()===11 ? d.getDate() : 1;
+  $("#daysOn").textContent=on;
+}
+
+/* ---- next mission ---- */
+function mission(){
+  const m=CONFIG.mission; if(!m){$("#mission").style.display="none";return;}
+  $("#mName").textContent=m.name; $("#mText").textContent=m.text;
+  const [y,mo,da]=m.date.split("-").map(Number), md=new Date(y,mo-1,da), d=now();
+  const today=new Date(d.getFullYear(),d.getMonth(),d.getDate()), diff=Math.round((md-today)/864e5);
+  const wd=md.toLocaleDateString("en-GB",{weekday:"long"});
+  if(diff>1){$("#mWhen").textContent=wd;$("#mSub").textContent=`IN ${diff} SLEEPS`;}
+  else if(diff===1){$("#mWhen").textContent="Tomorrow!";$("#mSub").textContent=wd.toUpperCase()+" · 1 SLEEP";}
+  else if(diff===0){$("#mWhen").textContent="TODAY!";$("#mSub").textContent="MISSION IS GO";}
+  else{$("#mWhen").textContent="Complete ✓";$("#mSub").textContent="REPORT RECEIVED";}
+}
+
+/* ---- countdown ---- */
+function xmas(){ const d=now(); let y=d.getFullYear(); let t=new Date(y,11,25); if(d>=new Date(y,11,26)) t=new Date(y+1,11,25); return t; }
+function tick(){
+  const d=now(), t=xmas(); let s=Math.max(0,Math.floor((t-d)/1000));
+  const today=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const sleeps=Math.max(0,Math.round((t-today)/864e5));
+  $("#sleeps").textContent=sleeps;
+  $("#cd").textContent=pad(Math.floor(s/86400)); s%=86400;
+  $("#ch").textContent=pad(Math.floor(s/3600)); s%=3600;
+  $("#cm").textContent=pad(Math.floor(s/60)); $("#cs").textContent=pad(s%60);
+}
+
+/* ---- fairy lights + trees ---- */
+function decorate(){
+  const L=$("#lights"); let h='<path d="M0 8 Q 60 30 120 8 T 240 8 T 360 8 T 480 8 T 600 8 T 720 8 T 840 8 T 960 8 T 1080 8 T 1200 8" stroke="#183d44" stroke-width="2" fill="none"/>';
+  const cols=["#ff4d6d","#5ef2c9","#ffd166","#6be3ff","#ff8fc1","#b8ff7a"];
+  for(let i=0;i<40;i++){const x=15+i*30, y=8+Math.abs(Math.sin((x/120)*Math.PI))*20+6, c=cols[i%cols.length];
+    h+=`<g style="animation:blink ${1.2+(i%5)*.35}s ${i*.13}s infinite"><circle cx="${x}" cy="${y}" r="9" fill="${c}" opacity=".25"/><circle cx="${x}" cy="${y}" r="4.5" fill="${c}"/></g>`;}
+  L.innerHTML=h;
+  const T=$("#trees"); let t="";
+  for(let i=0;i<34;i++){const x=i*37+(i%3)*9, hh=50+((i*37)%55), w=hh*.42, b=120;
+    t+=`<path d="M${x} ${b-hh} L${x+w/2} ${b} L${x-w/2} ${b}Z" fill="${i%2?'#0d4e5b':'#0a3f4a'}"/>
+        <path d="M${x} ${b-hh} L${x+w/4} ${b-hh*.55} L${x-w/4} ${b-hh*.55}Z" fill="#e8fdff" opacity=".55"/>`;}
+  T.innerHTML=t;
+}
+
+/* ---- snow ---- */
+function snow(){
+  const c=$("#snow"), x=c.getContext("2d"); let W,H,f=[];
+  const rs=()=>{W=c.width=c.offsetWidth*devicePixelRatio;H=c.height=c.offsetHeight*devicePixelRatio;};
+  rs(); addEventListener("resize",rs);
+  for(let i=0;i<110;i++) f.push({x:Math.random(),y:Math.random(),r:Math.random()*2+.6,s:Math.random()*.0012+.0005,d:Math.random()*6});
+  (function loop(){x.clearRect(0,0,W,H);x.fillStyle="rgba(255,255,255,.85)";
+    f.forEach(p=>{p.y+=p.s;p.d+=.01;if(p.y>1)p.y=-.02;x.beginPath();x.arc((p.x+Math.sin(p.d)*.01)*W,p.y*H,p.r*devicePixelRatio,0,7);x.fill();});
+    requestAnimationFrame(loop);})();
+}
+
+/* ---- nice list ---- */
+function kids(){
+  $("#kids").innerHTML=CONFIG.kids.map((k,i)=>`
+    <div style="${i?'border-top:1px solid rgba(64,196,216,.2);padding-top:14px;margin-top:6px':''}">
+      <div class="kid">
+        <div class="ini ${k.id}">${k.name[0]}</div>
+        <div><h4>${k.name} <span class="small" style="font-family:DM Sans">${k.year}</span></h4>
+          <div class="chips">${k.chips.map(c=>`<span class="chip">${c}</span>`).join("")}</div></div>
+        <div class="statusbox" data-kid="${k.name}"><div class="tick">✓</div><div><small>CURRENT STATUS</small><b>On the Nice List</b></div></div>
+      </div>
+      <div class="cols">
+        <div><h5>GOING BRILLIANTLY</h5>${k.good.map(g=>`<div class="item"><div class="i g">✓</div><div><b>${g[0]}</b><span>${g[1]}</span></div></div>`).join("")}</div>
+        <div><h5 class="red">TO WORK ON · STILL TIME TO FIX BOTH</h5>${k.work.map(g=>`<div class="item"><div class="i p">!</div><div><b>${g[0]}</b><span>${g[1]}</span></div></div>`).join("")}</div>
+      </div>
+    </div>`).join("");
+  document.querySelectorAll(".statusbox").forEach(b=>b.onclick=e=>{burst(e);toast(`✨ ${b.dataset.kid}: confirmed on the Nice List by Santa ✨`);});
+}
+
+/* ---- observations ---- */
+function obs(){
+  $("#obs").innerHTML=CONFIG.observations.map(o=>`<div class="obs"><span class="tag ${o[1]=='p'?'p':''}">${o[0]}</span><div><p>${o[2]}</p><span class="who">— ${o[3]}</span></div></div>`).join("");
+}
+
+/* ---- spirit ---- */
+function ring(v,col,name){const r=44,C=2*Math.PI*r;
+  return `<div><div class="ring"><svg width="104" height="104"><circle cx="52" cy="52" r="${r}" stroke="rgba(255,255,255,.1)" stroke-width="9" fill="none"/>
+  <circle cx="52" cy="52" r="${r}" stroke="${col}" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-v/100)}" style="filter:drop-shadow(0 0 6px ${col})"/></svg>
+  <div class="n"><b>${v}</b><small>out of 100</small></div></div><div class="nm" style="text-align:center">${name}</div></div>`;}
+function spirit(){
+  const v=vegCounts(), vb=Math.min(100,40+(v.j+v.f)*6);
+  $("#rings").innerHTML=ring(CONFIG.kids[0].spirit+Math.min(6,v.j),"#5ef2c9","JEMIMA")+ring(CONFIG.kids[1].spirit+Math.min(6,v.f),"#ff8fc1","FLORENCE");
+  $("#bars").innerHTML=CONFIG.bars.map(b=>{const val=b[1]===null?vb:b[1];
+    return `<div class="bar"><div class="t"><b>${b[0]}</b><span>${val}</span></div><div class="track"><div class="fill ${b[2]=='p'?'p':''}" style="width:${val}%"></div></div></div>`}).join("");
+}
+
+/* ---- inbox ---- */
+let readSet=new Set(JSON.parse(store("read")||"[]"));
+function mails(){
+  const un=CONFIG.emails.filter((m,i)=>m.unread&&!readSet.has(i)).length;
+  $("#unread").textContent=un?`${un} new`:"All read";
+  $("#mails").innerHTML=CONFIG.emails.map((m,i)=>`<button class="mail" data-i="${i}">
+    <div class="from ${m.elf?'elf':''}">${m.elf?'✨':m.from[0]}</div>
+    <div class="body"><div class="sub">${m.unread&&!readSet.has(i)?'<i class="u"></i>':''}${m.sub}</div>
+    <div class="pre">${m.from} → ${m.to}: ${m.body[1].replace(/<[^>]+>/g,'')}</div></div><div class="tm">${m.time}</div></button>`).join("");
+  document.querySelectorAll(".mail").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,m=CONFIG.emails[i];
+    readSet.add(i);store("read",JSON.stringify([...readSet]));mails();
+    openModal(`<div class="hd"><h4>${m.sub}</h4><button class="x" onclick="closeModal()">✕</button></div>
+      <div class="meta">FROM: ${m.from.toUpperCase()} · TO: ${m.to.toUpperCase()} · ${m.time}</div>${m.body.map(p=>`<p>${p}</p>`).join("")}`);});
+}
+
+/* ---- sleigh ---- */
+const FLIGHT_SECS=180;
+const spots=[[0,"Leaving the North Pole"],[.12,"Over the Arctic Ocean"],[.35,"Passing Greenland"],[.55,"Waving at Iceland"],[.7,"Over the Atlantic"],[.82,"Over Scotland"],[.92,"Over the Lake District"],[.97,"Over Cheshire"],[1,"Landed in Sale! 🎉"]];
+const leads=["Rudolph","Dasher","Dancer","Prancer","Vixen","Comet","Cupid","Donner","Blitzen"];
+function sleigh(){
+  const path=$("#route"),len=path.getTotalLength(),dot=$("#sleighDot");
+  const d=now(), fn=(d.getDate()%6)+1;
+  $("#flightNo").textContent=`Practice flight ${fn} of 6`;
+  $("#fLead").textContent=leads[d.getDate()%leads.length];
+  function upd(){
+    const t=Date.now()/1000, cyc=t%(FLIGHT_SECS+20), p=Math.min(1,cyc/FLIGHT_SECS);
+    const pt=path.getPointAtLength(len*p); dot.setAttribute("transform",`translate(${pt.x},${pt.y})`);
+    $("#flightBar").style.width=(p*100)+"%";
+    $("#flown").textContent=`${Math.floor(p*100)}% flown`;
+    const left=Math.max(0,FLIGHT_SECS-cyc), land=new Date(Date.now()+left*1000);
+    $("#lands").textContent=p>=1?"Landed ✓":`Lands ${pad(land.getHours())}:${pad(land.getMinutes())}`;
+    let pos=spots[0][1]; spots.forEach(s=>{if(p>=s[0])pos=s[1]}); $("#fPos").textContent=pos;
+    const spd=p>=1?0:Math.round(1750+Math.sin(t)*60+Math.random()*12);
+    $("#fSpd").textContent=fmt(spd)+" mph";
+    $("#fAlt").textContent=p>=1?"0 ft":fmt(Math.round((Math.sin(p*Math.PI))*32000+800))+" ft";
+    $("#fMiles").textContent=fmt(Math.round(2450*(1-p)))+" miles";
+  }
+  upd(); setInterval(upd,500);
+}
+
+/* ---- veg ---- */
+function store(k,v){try{if(v===undefined)return localStorage.getItem("np_"+k);localStorage.setItem("np_"+k,v)}catch(e){return null}}
+let vegState=JSON.parse(store("veg")||"{}");
+function vegCounts(){let j=0,f=0;Object.keys(vegState).forEach(k=>{if(vegState[k]){k.endsWith("_j")?j++:f++}});return{j,f};}
+function veg(){
+  $("#vegGrid").innerHTML=CONFIG.veg.map(v=>`<div class="vg"><div class="e">${v[0]}</div><div class="nm">${v[1]}</div>
+    <div class="who">${["j","f"].map(w=>`<button class="${w} ${vegState[v[1]+"_"+w]?'on':''}" data-v="${v[1]}" data-w="${w}">${w.toUpperCase()}</button>`).join("")}</div></div>`).join("");
+  const c=vegCounts(); $("#vegJ").textContent=c.j; $("#vegF").textContent=c.f;
+  document.querySelectorAll(".vg button").forEach(b=>b.onclick=e=>{const k=b.dataset.v+"_"+b.dataset.w;vegState[k]=!vegState[k];store("veg",JSON.stringify(vegState));
+    if(vegState[k]){burst(e);toast(`${b.dataset.w=="j"?"Jemima":"Florence"} tried ${b.dataset.v.toLowerCase()}! The elves are AMAZED 🤩`);}
+    veg();spirit();payroll();});
+}
+
+/* ---- payroll ---- */
+let payWho="crystal";
+function payroll(){
+  const v=vegCounts(), bonus=(v.j+v.f)*2;
+  const rows= payWho==="crystal"
+    ? [["Basic field pay",20],["Night-flight allowance",6],["Top-report bonus",4],["Veg teaching bonus",bonus],["Cocoa canteen tab",-5]]
+    : [["Basic field pay",20],["Night-flight allowance",6],["Phonics helper bonus",3],["Veg teaching bonus",bonus],["Marshmallow tab",-8]];
+  const tot=rows.reduce((a,r)=>a+r[1],0);
+  $("#pay").innerHTML=`<div class="small" style="margin-bottom:6px">${payWho==="crystal"?"Crystal":"Sparkle"} · Field Elf</div>`+
+    rows.map(r=>`<div class="row"><span>${r[0]}</span><b class="${r[1]<0?'neg':''}">${r[1]>0?'+':''}${r[1]}</b></div>`).join("")+
+    `<div class="row tot"><span>Net pay this week</span><b>${tot} candy canes</b></div>`;
+}
+document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-pay]").forEach(x=>x.classList.remove("on"));b.classList.add("on");payWho=b.dataset.pay;payroll();});
+
+/* ---- elf school ---- */
+let tab="j";
+function school(){
+  const i=dayIdx();
+  if(tab==="j"){const r=CONFIG.riddles[i%CONFIG.riddles.length];
+    $("#schoolBody").innerHTML=`<div class="small">Crystal's riddle of the day</div><p class="q">${r[0]}</p><button class="reveal" id="rv">🔒 Tap to unlock the answer</button>`;
+    $("#rv").onclick=e=>{const b=$("#rv");if(b.classList.contains("done"))return;b.classList.add("done");b.textContent=r[1];burst(e);};
+  } else {const w=CONFIG.words[i%CONFIG.words.length]; const step=[2,5,10][i%3]; const ans=[1,2,3,4,5].map(n=>n*step);
+    $("#schoolBody").innerHTML=`<div class="small">Sparkle's secret word. Sound it out!</div>
+      <div class="letters">${w[0].split("").map(l=>`<span>${l}</span>`).join("")}</div>
+      <button class="reveal" id="rv">🔒 Tap when you've read it</button>
+      <div class="small" style="margin-top:12px;text-align:center">Count in ${step}s! Tap them in order:</div>
+      <div class="bonds">${ans.slice().sort(()=>Math.random()-.5).map(n=>`<button data-n="${n}">${n}</button>`).join("")}</div>`;
+    $("#rv").onclick=e=>{const b=$("#rv");if(b.classList.contains("done"))return;b.classList.add("done");b.textContent=`${w[0]} ${w[1]}`;burst(e);};
+    let next=0; document.querySelectorAll(".bonds button").forEach(b=>b.onclick=e=>{
+      if(+b.dataset.n===ans[next]){b.classList.add("ok");next++;if(next===ans.length){burst(e);toast("Faster than Dasher! 🦌✨");}}
+      else{b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),450);}});
+  }
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("on"));b.classList.add("on");tab=b.dataset.tab;school();});
+
+/* ---- workshop ---- */
+function workshop(){
+  const d=now(), day=d.getMonth()===11?d.getDate():1, p=b=>Math.min(99,Math.round(b+day*3.2));
+  const rows=[["Jemima's order","bench 9",p(38)],["Florence's order","bench 5",p(33)],["Stocking fillers","Sorting room",p(22)],
+    ["Wrapping & ribbon","Queued for the night shift",p(5)],["Sleigh loading","Unlocks after the final Nice List check",null]];
+  $("#ws").innerHTML=rows.map(r=>`<div class="wrow"><div class="t"><div><b>${r[0]}</b><span class="s">${r[1]}</span></div>
+    ${r[2]===null?'<span class="lk">LOCKED</span>':`<span class="pc">${r[2]}%</span>`}</div>
+    <div class="track"><div class="fill w" style="width:${r[2]||0}%"></div></div></div>`).join("");
+}
+
+/* ---- cocoa ---- */
+function cocoa(){
+  const d=now(), base=2_400_000+(d.getDate()*86400+d.getHours()*3600+d.getMinutes()*60+d.getSeconds())*0.4;
+  let n=Math.floor(base); let mm=11+Math.floor(d.getHours()/3);
+  $("#mm").textContent=mm;
+  setInterval(()=>{n+=Math.ceil(Math.random()*3);$("#cocoaN").textContent=fmt(n);},350);
+}
+
+/* ---- elf status ---- */
+function elves(){
+  let i=0; const f=()=>{const S=CONFIG.elfStatus;
+    $("#crystalStatus").textContent=S.crystal[i%S.crystal.length];
+    $("#sparkleStatus").textContent=S.sparkle[(i+2)%S.sparkle.length]; i++;};
+  f(); setInterval(f,4500);
+  document.querySelectorAll("[data-elf]").forEach(b=>b.onclick=e=>{burst(e);
+    toast(b.dataset.elf==="crystal"?"Crystal says: “Shhh! I'm writing to Santa!” ❄️":"Sparkle says: “Have you got any marshmallows?” 🩷");});
+  let s=2; setInterval(()=>{s=s>=9?1:s+1;$("#sync").textContent=`sync ${s}s ago`;},1000);
+  setInterval(()=>{$("#magic").textContent=(95+Math.floor(Math.random()*5))+"%";},3000);
+}
+
+/* ---- locked areas ---- */
+const denials=["ACCESS DENIED. Level 9 elf clearance required.","Nice try! This file is for Santa's eyes only 🎅",
+  "Wrong code. The reindeer have been informed 🦌","Sparkle hid the real code inside a marshmallow…","Still no! Crystal is watching you 👀"];
+let tries=0;
+function locked(name){
+  let code="";
+  openModal(`<div class="hd"><span></span><button class="x" onclick="closeModal()">✕</button></div>
+    <div class="denied" id="den"><div style="font-size:44px">🔒</div><div class="big3">TOP SECRET</div>
+    <div class="mono" style="color:var(--mint);font-size:12px;letter-spacing:.12em">${name.toUpperCase()} · ELF CLEARANCE ONLY</div>
+    <div class="code" id="code"><span></span><span></span><span></span><span></span></div>
+    <div class="pad">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?"<span></span>":`<button data-k="${k}">${k}</button>`).join("")}</div>
+    <div class="dmsg" id="dmsg">Enter the 4-digit elf code</div></div>`);
+  document.querySelectorAll(".pad button").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k; if(k==="⌫")code=code.slice(0,-1); else if(code.length<4)code+=k;
+    document.querySelectorAll("#code span").forEach((s,i)=>s.textContent=code[i]?"✱":"");
+    if(code.length===4){
+      const den=$("#den"); den.classList.remove("shake"); void den.offsetWidth; den.classList.add("shake");
+      $("#dmsg").textContent = code==="2512" ? "Ooh, close! But Santa changed the code this morning 🎄" : denials[tries++%denials.length];
+      code=""; setTimeout(()=>document.querySelectorAll("#code span").forEach(s=>s.textContent=""),500);
+    }});
+}
+
+/* ---- menu ---- */
+document.querySelectorAll("#menu button").forEach(b=>b.onclick=()=>{
+  if(b.dataset.lock){locked(b.dataset.lock);return;}
+  document.querySelectorAll("#menu button").forEach(x=>x.classList.remove("active"));b.classList.add("active");
+  const el=document.getElementById(b.dataset.go); if(el) $("#main").scrollTo({top:el.offsetTop-(b.dataset.go==="top"?0:12),behavior:"smooth"});
+});
+
+/* ---- fullscreen + keep awake ---- */
+let wake=null;
+async function keepAwake(){try{if("wakeLock" in navigator&&!wake){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>wake=null);}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")keepAwake();});
+document.addEventListener("click",keepAwake);
+$("#wallBtn").onclick=()=>{const de=document.documentElement;
+  const fs=document.fullscreenElement||document.webkitFullscreenElement;
+  try{ if(fs){(document.exitFullscreen||document.webkitExitFullscreen).call(document);$("#wallTxt").textContent="Full-screen wall display";}
+       else{(de.requestFullscreen||de.webkitRequestFullscreen).call(de);$("#wallTxt").textContent="Exit wall display";} }
+  catch(e){toast("Tip: Share → Add to Home Screen for full-screen mode");}
+};
+
+/* ---- helpers ---- */
+function openModal(h){$("#sheet").innerHTML=h;$("#modal").classList.add("open");}
+function closeModal(){$("#modal").classList.remove("open");}
+$("#modal").onclick=e=>{if(e.target.id==="modal")closeModal();};
+let tt; function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3200);}
+function burst(e){const x=e.clientX||innerWidth/2,y=e.clientY||innerHeight/2;
+  for(let i=0;i<14;i++){const s=document.createElement("span");s.className="sparkle";s.textContent=["✨","❄️","⭐","💫"][i%4];
+    s.style.left=x+"px";s.style.top=y+"px";const a=Math.random()*6.28,r=60+Math.random()*80;
+    s.style.setProperty("--dx",Math.cos(a)*r+"px");s.style.setProperty("--dy",Math.sin(a)*r+"px");
+    document.body.appendChild(s);setTimeout(()=>s.remove(),1000);}}
+
+/* ---- go ---- */
+if(navigator.standalone||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches) document.body.classList.add("standalone");
+setDate(); mission(); decorate(); snow(); kids(); obs(); veg(); spirit(); mails(); sleigh(); payroll(); school(); workshop(); cocoa(); elves();
+tick(); setInterval(tick,1000); setInterval(setDate,60000);
+</script>
+</body>
+</html>
