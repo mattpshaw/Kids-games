@@ -68,4 +68,4 @@ const hasGesture='ongesturestart' in window;let gz=null;
 document.addEventListener('gesturestart',e=>{e.preventDefault();gz={z:zoom,x:e.clientX,y:e.clientY};contacts.clear();drag=null;pinch=null;blocked=true},{passive:false});
 document.addEventListener('gesturechange',e=>{e.preventDefault();if(!gz)return;zoomTo(gz.z*e.scale,gz.x,gz.y)},{passive:false});
 document.addEventListener('gestureend',e=>{e.preventDefault();gz=null;setTimeout(()=>{contacts.clear();pinch=null;drag=null;blocked=false},150)},{passive:false});
-(()=>{const v=document.createElement('div');v.textContent='v5';v.style.cssText='position:absolute;left:8px;bottom:6px;font-size:10px;color:#c2b8d3;pointer-events:none';document.querySelector('.paper').appendChild(v)})();document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+(()=>{const v=document.createElement('div');v.textContent='v6';v.style.cssText='position:absolute;left:8px;bottom:6px;font-size:10px;color:#c2b8d3;pointer-events:none';document.querySelector('.paper').appendChild(v)})();document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
